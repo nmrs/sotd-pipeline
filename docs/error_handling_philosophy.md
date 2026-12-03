@@ -70,8 +70,7 @@ Enhanced regex error reporting is implemented across:
 
 - **Match Phase**: All product matchers (razors, blades, brushes, soaps, handles)
 - **Enrich Phase**: Catalog loaders and pattern utilities
-- **Extract Phase**: Filter patterns and validation
-- **All YAML Catalogs**: handles.yaml, knots.yaml, razors.yaml, blades.yaml, soaps.yaml, extract_filters.yaml
+- **All YAML Catalogs**: handles.yaml, knots.yaml, razors.yaml, blades.yaml, soaps.yaml
 
 ### Benefits
 
