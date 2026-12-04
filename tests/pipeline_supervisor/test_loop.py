@@ -531,6 +531,8 @@ def test_once_mode_runs_past_gauge_import(tmp_path, monkeypatch):
     repo.mkdir()  # not a git repo: pull fails fast, run_nightly returns early
     bundle = tmp_path / "bundle"
     bundle.mkdir()
+    monkeypatch.delenv("SOTD_DATA_DIR", raising=False)
+    monkeypatch.delenv("APP_DIR", raising=False)
     monkeypatch.setattr(
         "sotd.pipeline_supervisor.loop.Path",
         lambda p="": {"/data": data, "/app": repo, "/bundle": bundle}.get(p, Path(p)),
@@ -543,3 +545,27 @@ def test_once_mode_runs_past_gauge_import(tmp_path, monkeypatch):
     monkeypatch.setattr(loop_mod, "_all_months", lambda d: ("2026-10", "2026-10"))
     monkeypatch.setattr("sys.argv", ["loop.py", "--once"])
     loop_mod.main()  # no exception = regression fixed
+
+
+def test_once_mode_honors_data_and_app_dir_env(tmp_path, monkeypatch):
+    """main() must resolve data/repo dirs from SOTD_DATA_DIR / APP_DIR, the
+    env vars the entrypoint and phases already honor — hardcoded /data and
+    /app split the supervisor from a customized clone/volume."""
+    import sotd.pipeline_supervisor.loop as loop_mod
+
+    data = tmp_path / "custom-data"
+    repo = tmp_path / "custom-app"
+    monkeypatch.setenv("SOTD_DATA_DIR", str(data))
+    monkeypatch.setenv("APP_DIR", str(repo))
+    captured = {}
+
+    def fake_run_nightly(**kwargs):
+        captured.update(kwargs)
+        return loop_mod.RunResult()
+
+    monkeypatch.setattr(loop_mod, "run_nightly", fake_run_nightly)
+    monkeypatch.setattr(loop_mod, "_all_months", lambda d: ("2026-10", "2026-10"))
+    monkeypatch.setattr("sys.argv", ["loop.py", "--once"])
+    loop_mod.main()
+    assert captured["data_dir"] == data
+    assert captured["repo_dir"] == repo
