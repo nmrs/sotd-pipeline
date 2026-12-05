@@ -319,6 +319,31 @@ def test_git_pull_failure_skips_run(tmp_path, monkeypatch):
     assert result.published is False
     assert result.phases["pull"] is False
 
+def test_git_pull_failure_persists_metrics_state(tmp_path, monkeypatch):
+    """The pull-failure early return must persist metrics state like the
+    completed-night path does, or the recorded failure (consecutive_failures,
+    the alertable signal) is lost if the supervisor restarts."""
+    repo, data, bundle = setup_dirs(tmp_path)
+    persisted = []
+    monkeypatch.setattr(
+        "sotd.pipeline_supervisor.loop.persist_metrics_state",
+        lambda *a, **kw: persisted.append(True),
+    )
+
+    def runner(cmd, **kw):
+        return subprocess.CompletedProcess(cmd, 128, stdout="", stderr="network down")
+
+    result = run_nightly(
+        repo_dir=repo,
+        data_dir=data,
+        bundle_dir=bundle,
+        runner=runner,
+        months=("2026-10",),
+        all_months=("2026-10", "2016-05"),
+    )
+    assert result.phases["pull"] is False
+    assert persisted == [True]
+
 
 # --- phase-duration metrics ---------------------------------------------------
 
