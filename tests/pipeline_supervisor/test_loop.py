@@ -543,3 +543,44 @@ def test_once_mode_runs_past_gauge_import(tmp_path, monkeypatch):
     monkeypatch.setattr(loop_mod, "_all_months", lambda d: ("2026-10", "2026-10"))
     monkeypatch.setattr("sys.argv", ["loop.py", "--once"])
     loop_mod.main()  # no exception = regression fixed
+
+
+def test_sync_failure_records_failed_run_and_persists(tmp_path, monkeypatch):
+    """A sync_match_inputs raise must abort the night as a recorded failed
+    run (runs_total/consecutive_failures + persisted state), not propagate
+    as an unrecorded crash that leaves the alertable signal at 0."""
+    repo, data, bundle = setup_dirs(tmp_path)
+    from sotd.pipeline_supervisor.metrics import consecutive_failures, runs_total
+
+    def boom(src, dst):
+        raise OSError("volume read-only")
+
+    monkeypatch.setattr("sotd.pipeline_supervisor.loop.sync_match_inputs", boom)
+    persist_calls = []
+    monkeypatch.setattr(
+        "sotd.pipeline_supervisor.loop.persist_metrics_state",
+        lambda: persist_calls.append(1),
+    )
+    consecutive_failures.set(0)
+    failed_before = runs_total._metrics.get(("failed",), None)
+    before = failed_before._value.get() if failed_before is not None else 0
+
+    def runner(cmd, **kw):
+        if cmd[:2] == ["git", "-C"]:
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+        raise AssertionError("pipeline must not run after sync failure")
+
+    result = run_nightly(
+        repo_dir=repo,
+        data_dir=data,
+        bundle_dir=bundle,
+        runner=runner,
+        months=("2026-10", "2026-09"),
+        all_months=("2026-10", "2016-05"),
+    )
+    assert result.phases["pull"] is True
+    assert result.phases["sync"] is False
+    assert result.published is False
+    assert consecutive_failures._value.get() == 1
+    assert runs_total._metrics[("failed",)]._value.get() == before + 1
+    assert persist_calls == [1]
