@@ -191,6 +191,33 @@ def test_hash_saved_after_successful_catchup(tmp_path, monkeypatch):
     assert (data / ".catalog_hash").read_text() == "h1"
 
 
+def test_hash_write_crash_preserves_previous_hash(tmp_path, monkeypatch):
+    repo, data, bundle = setup_dirs(tmp_path)
+    (data / ".catalog_hash").write_text("old")
+    monkeypatch.setattr("sotd.pipeline_supervisor.loop.catalog_hash", lambda d: "h1")
+    real_write_text = Path.write_text
+
+    def crashing_write_text(self, text, *args, **kwargs):
+        if self.name.startswith(".catalog_hash"):
+            # Partial write, then crash: a direct write to .catalog_hash
+            # would leave the truncated value in place of the old hash.
+            real_write_text(self, text[:1], *args, **kwargs)
+            raise OSError("crash mid-write")
+        return real_write_text(self, text, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", crashing_write_text)
+    with pytest.raises(OSError, match="crash mid-write"):
+        run_nightly(
+            repo_dir=repo,
+            data_dir=data,
+            bundle_dir=bundle,
+            runner=fake_runner_ok,
+            months=("2026-10", "2026-09"),
+            all_months=("2026-10", "2016-05"),
+        )
+    assert (data / ".catalog_hash").read_text() == "old"
+
+
 def test_supervisor_survives_phase_crash(tmp_path, monkeypatch):
     repo, data, bundle = setup_dirs(tmp_path)
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import shutil
 import subprocess
 import sys
@@ -160,7 +161,7 @@ def run_nightly(
             _record_phases(catchup.stdout, "catchup", result.catchup_ok)
         if result.catchup_ok:
             if publish_bundle(data_dir, bundle_dir):
-                (data_dir / HASH_FILE).write_text(new_hash)
+                _write_hash(data_dir, new_hash)
                 catalog_catchup_success.set(time.time())
                 _record_publish(True)
             else:
@@ -248,6 +249,15 @@ def _set_phase_status(result: RunResult, phase: str, outcomes: dict) -> None:
     ok = all(outcomes.values())
     result.phases[phase] = ok
     last_run_status.labels(phase=phase).set(1 if ok else 0)
+
+
+def _write_hash(data_dir: Path, new_hash: str) -> None:
+    # Atomic via tmp + os.replace (same pattern as persist_metrics_state):
+    # a crash mid-write must not leave a truncated hash in place of the
+    # previous one.
+    tmp = data_dir / (HASH_FILE + ".tmp")
+    tmp.write_text(new_hash)
+    os.replace(tmp, data_dir / HASH_FILE)
 
 
 def _read_hash(data_dir: Path) -> str | None:
