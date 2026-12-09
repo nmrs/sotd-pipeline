@@ -307,7 +307,7 @@ def main() -> None:
             # Smoke mode: skip the wait, run one cycle now, exit.
             target = now
         next_run_timestamp.set(target.timestamp())
-        time.sleep((target - now).total_seconds())
+        time.sleep(_seconds_until(now, target))
         set_last_run_timestamp(time.time())
         try:
             res = run_nightly(
@@ -326,6 +326,17 @@ def main() -> None:
 
 def _next_day(dt: datetime) -> datetime:
     return (dt + timedelta(days=1)).replace(hour=SCHEDULE_HOUR, minute=0, second=0, microsecond=0)
+
+
+def _seconds_until(now: datetime, target: datetime) -> float:
+    """Absolute seconds from now to target, clamped at zero.
+
+    Subtracting two aware datetimes that share a tzinfo is wall-clock
+    arithmetic in Python (the tzinfo is ignored), so on the fall-back
+    night (target - now) is an hour short and the loop would wake at
+    01:00 instead of the scheduled 02:00. Timestamps are absolute.
+    """
+    return max(0.0, target.timestamp() - now.timestamp())
 
 
 def _current_and_prior(dt: datetime) -> tuple[str, ...]:

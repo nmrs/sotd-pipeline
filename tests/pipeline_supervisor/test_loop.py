@@ -543,3 +543,43 @@ def test_once_mode_runs_past_gauge_import(tmp_path, monkeypatch):
     monkeypatch.setattr(loop_mod, "_all_months", lambda d: ("2026-10", "2026-10"))
     monkeypatch.setattr("sys.argv", ["loop.py", "--once"])
     loop_mod.main()  # no exception = regression fixed
+
+
+def test_seconds_until_fall_back_wakes_at_scheduled_hour():
+    """Regression: wall-clock subtraction slept an hour short on the
+    fall-back night, waking the loop at 01:00 CST instead of 02:00."""
+    from datetime import datetime
+
+    from sotd.pipeline_supervisor.loop import TZ, _next_day, _seconds_until
+
+    now = datetime(2026, 10, 31, 3, 0, tzinfo=TZ)  # day before fall-back
+    target = _next_day(now.replace(hour=2, minute=0, second=0, microsecond=0))
+    assert _seconds_until(now, target) == 24 * 3600
+    wake = datetime.fromtimestamp(now.timestamp() + _seconds_until(now, target), TZ)
+    assert (wake.day, wake.hour) == (1, 2)
+
+
+def test_seconds_until_spring_forward_and_normal_night():
+    from datetime import datetime
+
+    from sotd.pipeline_supervisor.loop import TZ, _next_day, _seconds_until
+
+    # Spring-forward: 02:00 does not exist; the target instant is 03:00 CDT,
+    # 23 absolute hours after 03:00 CST the previous day.
+    now = datetime(2026, 3, 7, 3, 0, tzinfo=TZ)
+    target = _next_day(now.replace(hour=2, minute=0, second=0, microsecond=0))
+    assert _seconds_until(now, target) == 23 * 3600
+
+    now = datetime(2026, 12, 9, 3, 0, tzinfo=TZ)
+    target = _next_day(now.replace(hour=2, minute=0, second=0, microsecond=0))
+    assert _seconds_until(now, target) == 23 * 3600
+
+
+def test_seconds_until_past_target_clamps_to_zero():
+    from datetime import datetime
+
+    from sotd.pipeline_supervisor.loop import TZ, _seconds_until
+
+    now = datetime(2026, 12, 9, 3, 0, tzinfo=TZ)
+    target = datetime(2026, 12, 9, 2, 0, tzinfo=TZ)
+    assert _seconds_until(now, target) == 0.0
