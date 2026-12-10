@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import fcntl
 import logging
 import shutil
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -40,6 +42,7 @@ logger = logging.getLogger(__name__)
 SCHEDULE_HOUR = 2
 TZ = ZoneInfo("America/Chicago")
 HASH_FILE = ".catalog_hash"
+LOCK_FILE = ".supervisor.lock"
 
 # Operator-authored match inputs synced from the repo checkout (/app/data)
 # into the data volume (/data) after each successful git pull. This is the
@@ -94,7 +97,49 @@ def sync_match_inputs(src_dir: Path, data_dir: Path) -> int:
     return copied
 
 
+@contextmanager
+def _run_lock(data_dir: Path):
+    """Exclusive advisory lock serializing nightly runs over one data volume.
+
+    The long-running loop and a ``--once`` smoke run are separate processes
+    over the same /data; without this they interleave pull/sync/publish.
+    flock is released by the kernel when the holder exits, so a crashed run
+    never leaves a stale lock behind. A contender waits its turn.
+    """
+    data_dir.mkdir(parents=True, exist_ok=True)
+    with open(data_dir / LOCK_FILE, "a+") as fh:
+        try:
+            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            logger.info("another supervisor run holds %s; waiting", data_dir / LOCK_FILE)
+            fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
+
+
 def run_nightly(
+    *,
+    repo_dir: Path,
+    data_dir: Path,
+    bundle_dir: Path,
+    runner=subprocess.run,
+    months: tuple[str, ...],
+    all_months: tuple[str, str],
+) -> RunResult:
+    with _run_lock(data_dir):
+        return _run_nightly_locked(
+            repo_dir=repo_dir,
+            data_dir=data_dir,
+            bundle_dir=bundle_dir,
+            runner=runner,
+            months=months,
+            all_months=all_months,
+        )
+
+
+def _run_nightly_locked(
     *,
     repo_dir: Path,
     data_dir: Path,

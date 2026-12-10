@@ -543,3 +543,44 @@ def test_once_mode_runs_past_gauge_import(tmp_path, monkeypatch):
     monkeypatch.setattr(loop_mod, "_all_months", lambda d: ("2026-10", "2026-10"))
     monkeypatch.setattr("sys.argv", ["loop.py", "--once"])
     loop_mod.main()  # no exception = regression fixed
+
+
+def test_run_nightly_serializes_concurrent_runs(tmp_path, monkeypatch):
+    """A --once smoke run must not interleave with the nightly loop over the
+    same data volume: the second run_nightly waits until the first finishes."""
+    import threading
+
+    repo, data, bundle = setup_dirs(tmp_path)
+    (data / ".catalog_hash").write_text("h1")
+    monkeypatch.setattr("sotd.pipeline_supervisor.loop.catalog_hash", lambda d: "h1")
+    entered = []
+    first_inside = threading.Event()
+    release_first = threading.Event()
+
+    def runner(cmd, **kw):
+        if cmd[:1] == ["git"]:
+            entered.append(threading.current_thread().name)
+            if len(entered) == 1:
+                first_inside.set()
+                assert release_first.wait(timeout=5)
+        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+    kwargs = dict(
+        repo_dir=repo,
+        data_dir=data,
+        bundle_dir=bundle,
+        runner=runner,
+        months=("2026-10",),
+        all_months=("2026-10", "2026-10"),
+    )
+    first = threading.Thread(target=run_nightly, kwargs=kwargs, name="first")
+    second = threading.Thread(target=run_nightly, kwargs=kwargs, name="second")
+    first.start()
+    assert first_inside.wait(timeout=5)
+    second.start()
+    second.join(timeout=0.3)
+    assert entered == ["first"]  # second still waiting on the lock
+    release_first.set()
+    first.join(timeout=5)
+    second.join(timeout=5)
+    assert entered == ["first", "second"]
