@@ -134,6 +134,80 @@ def test_parse_records_skips_failed_lines():
     assert parse_phase_records(out) == {"fetch": 1234}
 
 
+# --- SOTD_PHASE_SUMMARY JSON line -------------------------------------------
+
+SAMPLE_PHASE_JSON = (
+    'SOTD_PHASE_SUMMARY: {"phases": ['
+    '{"name": "fetch", "duration": 12.34, "ok": true, "records": 1234}, '
+    '{"name": "extract", "duration": 0.56, "ok": true, "records": null}, '
+    '{"name": "match", "duration": 3.21, "ok": false, "records": 5}]}'
+)
+
+
+def test_parse_durations_prefers_json_summary():
+    """JSON line wins over conflicting human lines (same data, new format)."""
+    out = SAMPLE_PHASE_STDOUT + "\n" + SAMPLE_PHASE_JSON + "\n"
+    assert parse_phase_durations(out) == {
+        "fetch": 12.34,
+        "extract": 0.56,
+    }
+    # JSON-only output (human lines restyled away) still parses.
+    assert parse_phase_durations(SAMPLE_PHASE_JSON) == {
+        "fetch": 12.34,
+        "extract": 0.56,
+    }
+
+
+def test_parse_records_prefers_json_summary():
+    out = SAMPLE_PHASE_STDOUT + "\n" + SAMPLE_PHASE_JSON + "\n"
+    assert parse_phase_records(out) == {"fetch": 1234}
+    assert parse_phase_records(SAMPLE_PHASE_JSON) == {"fetch": 1234}
+
+
+def test_parse_json_summary_excludes_failed_phases():
+    """A failed phase (ok=false) gets no duration or record metric."""
+    assert parse_phase_durations(SAMPLE_PHASE_JSON) == {
+        "fetch": 12.34,
+        "extract": 0.56,
+    }
+    assert parse_phase_records(SAMPLE_PHASE_JSON) == {"fetch": 1234}
+
+
+def test_parse_json_summary_malformed_falls_back_to_regex():
+    """Garbage JSON must not drop the data the human lines still carry."""
+    out = "SOTD_PHASE_SUMMARY: {not json\n" + SAMPLE_PHASE_STDOUT
+    assert parse_phase_durations(out) == {
+        "fetch": 12.34,
+        "extract": 0.56,
+        "match": 3.21,
+        "enrich": 1.11,
+        "aggregate": 2.00,
+    }
+    assert parse_phase_records(out) == {"fetch": 1234, "enrich": 900}
+
+
+def test_parse_json_summary_skips_bad_entries():
+    """One unusable entry is skipped; the rest still parse."""
+    out = (
+        'SOTD_PHASE_SUMMARY: {"phases": ['
+        '{"name": "fetch", "duration": "12.34", "ok": true, "records": 1234}, '
+        '{"name": "extract", "duration": 0.56, "ok": true, "records": null}]}'
+    )
+    assert parse_phase_durations(out) == {"extract": 0.56}
+    assert parse_phase_records(out) == {}
+
+
+def test_parse_json_summary_all_bad_falls_back_to_regex():
+    """A JSON line with no usable entry falls back to the regex path."""
+    out = (
+        'SOTD_PHASE_SUMMARY: {"phases": ['
+        '{"name": "fetch", "duration": "12.34", "ok": true, "records": 1234}]}'
+        "\n" + SAMPLE_PHASE_STDOUT
+    )
+    assert parse_phase_durations(out)["fetch"] == 12.34
+    assert parse_phase_records(out) == {"fetch": 1234, "enrich": 900}
+
+
 def test_new_gauges_registered():
     from sotd.pipeline_supervisor.metrics import (
         consecutive_failures,

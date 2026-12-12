@@ -8,6 +8,7 @@ Individual phases can be run separately or as part of a complete pipeline workfl
 import argparse
 import datetime
 import io
+import json
 import logging
 import re
 import sys
@@ -446,6 +447,21 @@ def print_pipeline_summary(
             if months_per_sec_phase is not None:
                 phase_line += f" | {months_per_sec_phase:.2f} months/s"
             print(phase_line)
+
+        # Machine-readable summary for the supervisor's metrics parser
+        # (sotd/pipeline_supervisor/metrics.py): the same per-phase data
+        # the human lines above show, as one JSON line, so metrics no
+        # longer depend on the human format surviving a restyle.
+        summary_phases = [
+            {
+                "name": result["name"],
+                "duration": result["duration"],
+                "ok": result["exit_code"] == 0,
+                "records": result.get("records_processed"),
+            }
+            for result in phase_results
+        ]
+        print(f"SOTD_PHASE_SUMMARY: {json.dumps({'phases': summary_phases})}")
 
     if phases_failed:
         print("\nNote: Pipeline failed partway through. Summary shows completed phases only.")

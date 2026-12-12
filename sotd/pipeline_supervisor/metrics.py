@@ -53,6 +53,67 @@ next_run_timestamp = Gauge(
     "Epoch of the scheduled next nightly run",
 )
 
+# Machine-readable phase summary line emitted by run.py
+# (print_pipeline_summary), e.g.:
+#   SOTD_PHASE_SUMMARY: {"phases": [{"name": "fetch", "duration": 12.34,
+#                                    "ok": true, "records": 1234}, ...]}
+# The parsers below prefer this line over the regex-scraped human
+# "Phase Breakdown" lines; the regex path remains as the fallback for
+# output from older run.py versions. A malformed JSON line (or one with
+# no usable entries) falls back to the regex path too — metrics parsing
+# must never crash or drop data on a format it doesn't understand.
+_PHASE_SUMMARY_PREFIX = "SOTD_PHASE_SUMMARY:"
+
+
+def _parse_phase_summary(stdout: str) -> list[dict] | None:
+    """Parse run.py's machine-readable phase summary line, if present.
+
+    Returns the list of validated phase entries, or None when no usable
+    summary line exists (absent, malformed JSON, wrong shape, or every
+    entry unusable) — the caller then falls back to the regex path.
+    Failed phases (ok=false) are kept in the list; the duration/record
+    parsers exclude them, matching the failed-line exclusion of the
+    regex path.
+    """
+    for line in (stdout or "").splitlines():
+        stripped = line.strip()
+        if not stripped.startswith(_PHASE_SUMMARY_PREFIX):
+            continue
+        try:
+            payload = json.loads(stripped[len(_PHASE_SUMMARY_PREFIX) :].strip())
+        except (json.JSONDecodeError, ValueError):
+            return None
+        if not isinstance(payload, dict):
+            return None
+        phases = payload.get("phases")
+        if not isinstance(phases, list):
+            return None
+        entries = []
+        for entry in phases:
+            if not isinstance(entry, dict):
+                continue
+            name = entry.get("name")
+            duration = entry.get("duration")
+            ok = entry.get("ok")
+            records = entry.get("records")
+            if (
+                not isinstance(name, str)
+                or isinstance(duration, bool)
+                or not isinstance(duration, (int, float))
+                or not isinstance(ok, bool)
+                or (
+                    records is not None
+                    and (isinstance(records, bool) or not isinstance(records, int))
+                )
+            ):
+                continue
+            entries.append(
+                {"name": name, "duration": float(duration), "ok": ok, "records": records}
+            )
+        return entries or None
+    return None
+
+
 # run.py's Phase Breakdown line (run.py:441):
 #   "  Phase 1 (fetch):   12.34s ✓ | 1,234 records"
 # The status mark and trailing fields are ignored. A FAILED run's summary
@@ -69,6 +130,10 @@ _FAILED_MARKS = ("✗", "✘", "FAILED")
 def parse_phase_durations(stdout: str) -> dict[str, float]:
     """Parse per-phase durations from run.py's "Phase Breakdown" stdout.
 
+    Prefers run.py's machine-readable SOTD_PHASE_SUMMARY JSON line when
+    present; falls back to regex-scraping the human Phase Breakdown
+    lines for output from older run.py versions.
+
     Returns {phase_name: duration_seconds} in print order (later duplicates
     overwrite earlier ones — per-phase names are unique within one run).
     Tolerant of whitespace and trailing fields. A phase line marked failed
@@ -77,6 +142,8 @@ def parse_phase_durations(stdout: str) -> dict[str, float]:
     Malformed/missing lines simply don't match. An empty dict means nothing
     parseable — the caller logs a warning and emits nothing.
     """
+    if (phases := _parse_phase_summary(stdout)) is not None:
+        return {entry["name"]: entry["duration"] for entry in phases if entry["ok"]}
     out: dict[str, float] = {}
     for line in _phase_lines(stdout):
         if m := _PHASE_LINE_RE.search(line):
@@ -96,11 +163,21 @@ def _phase_lines(stdout: str) -> list[str]:
 def parse_phase_records(stdout: str) -> dict[str, int]:
     """Parse per-phase record counts from run.py's "Phase Breakdown" stdout.
 
+    Prefers run.py's machine-readable SOTD_PHASE_SUMMARY JSON line when
+    present; falls back to regex-scraping the human Phase Breakdown
+    lines for output from older run.py versions.
+
     Only phases whose line carries the "| N records" field appear (duration-
     only lines have no count). Same failed-line exclusion as durations. A
     sudden record-count collapse on a passing run is a data problem the
     ok/failed gauges cannot show — this gauge is that tripwire.
     """
+    if (phases := _parse_phase_summary(stdout)) is not None:
+        return {
+            entry["name"]: entry["records"]
+            for entry in phases
+            if entry["ok"] and entry["records"] is not None
+        }
     out: dict[str, int] = {}
     for line in _phase_lines(stdout):
         if m := _PHASE_LINE_RE.search(line):
