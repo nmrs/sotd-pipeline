@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import shutil
 import subprocess
 import sys
@@ -295,8 +296,12 @@ def main() -> None:
         # watcher re-applies it to these live gauges within one interval,
         # keeping Grafana fresh without a restart.
         start_state_watcher()
-    data_dir = Path("/data")
-    repo_dir = Path("/app")
+    # Honor the same env vars the entrypoint and phases use: a customized
+    # SOTD_DATA_DIR / APP_DIR must not split the supervisor's paths from
+    # the clone and data volume it supervises. Empty counts as unset,
+    # matching the entrypoint's ${VAR:-default} expansion.
+    data_dir = Path(os.environ.get("SOTD_DATA_DIR") or "/data")
+    repo_dir = Path(os.environ.get("APP_DIR") or "/app")
     bundle_dir = Path("/bundle")
     while True:
         now = datetime.now(TZ)
