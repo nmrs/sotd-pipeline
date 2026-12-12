@@ -111,6 +111,11 @@ def run_nightly(
         last_run_status.labels(phase="pull").set(0)
         result.phases["pull"] = False
         _record_run_outcome(result)
+        # Persist before the early return, as the success path does at the
+        # end: otherwise the failed outcome (runs_total, consecutive_failures
+        # — the alertable signal) lives only in memory and a restart before
+        # the next completed night silently resets it.
+        persist_metrics_state()
         return result
     last_run_status.labels(phase="pull").set(1)
     result.phases["pull"] = True
