@@ -77,20 +77,36 @@ class RunResult:
 def sync_match_inputs(src_dir: Path, data_dir: Path) -> int:
     """Copy operator-authored match inputs from the checkout into the data volume.
 
-    Only files present in the source are copied (the volume may hold more);
-    target directories are created as needed. Returns the number of files
-    copied. A copy failure raises and aborts the night before the hash is
-    computed — a half-synced volume must never look converged.
+    The volume converges to the checkout for exactly the synced set: files
+    matching MATCH_INPUT_PATTERNS that no longer exist in the source are
+    deleted from the volume (a deleted/renamed upstream catalog or
+    correct_matches file must not keep being hashed and read by match),
+    while volume files outside the patterns are never touched. Target
+    directories are created as needed. Returns the number of files copied.
+    A copy failure raises and aborts the night before the hash is computed
+    — a half-synced volume must never look converged; deletions run only
+    after every copy succeeded, and a missing source directory raises
+    instead of reading as "everything was deleted upstream".
     """
+    if not src_dir.is_dir():
+        raise FileNotFoundError(f"match-input source directory missing: {src_dir}")
     copied = 0
+    synced: set[Path] = set()
     for pattern in MATCH_INPUT_PATTERNS:
         for src in sorted(src_dir.glob(pattern)):
             if not src.is_file():
                 continue
-            dst = data_dir / src.relative_to(src_dir)
+            rel = src.relative_to(src_dir)
+            dst = data_dir / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
+            synced.add(rel)
             copied += 1
+    for pattern in MATCH_INPUT_PATTERNS:
+        for dst in sorted(data_dir.glob(pattern)):
+            if dst.is_file() and dst.relative_to(data_dir) not in synced:
+                dst.unlink()
+                logger.info("removed match input deleted upstream: %s", dst)
     return copied
 
 

@@ -279,6 +279,41 @@ def test_sync_match_inputs_creates_dirs_and_skips_absent(tmp_path: Path):
     assert not (dst / "soaps.yaml").exists()
 
 
+def test_sync_match_inputs_deletes_upstream_deleted_files(tmp_path: Path):
+    src = tmp_path / "appdata"
+    dst = tmp_path / "data"
+    (src / "correct_matches").mkdir(parents=True)
+    (dst / "correct_matches").mkdir(parents=True)
+    (src / "soaps.yaml").write_text("a: 1\n")
+    (src / "correct_matches" / "razor.yaml").write_text("r: [x]\n")
+    # Deleted/renamed upstream since the last sync: still on the volume.
+    (dst / "handles.yaml").write_text("old: 1\n")
+    (dst / "correct_matches" / "deleted.yaml").write_text("old: [x]\n")
+    # Volume-local files outside the synced set are never touched.
+    (dst / "volume_local.json").write_text("{}")
+    (dst / "aggregated").mkdir()
+    (dst / "aggregated" / "2026-10.json").write_text("{}")
+    assert sync_match_inputs(src, dst) == 2
+    assert (dst / "soaps.yaml").exists()
+    assert (dst / "correct_matches" / "razor.yaml").exists()
+    assert not (dst / "handles.yaml").exists()
+    assert not (dst / "correct_matches" / "deleted.yaml").exists()
+    assert (dst / "volume_local.json").exists()
+    assert (dst / "aggregated" / "2026-10.json").exists()
+
+
+def test_sync_match_inputs_missing_source_raises_without_deleting(tmp_path: Path):
+    import pytest
+
+    dst = tmp_path / "data"
+    dst.mkdir()
+    (dst / "soaps.yaml").write_text("a: 1\n")
+    with pytest.raises(FileNotFoundError):
+        sync_match_inputs(tmp_path / "no-such-dir", dst)
+    # A missing checkout must not read as "everything deleted upstream".
+    assert (dst / "soaps.yaml").exists()
+
+
 def test_once_flag_exists():
     import inspect
 
