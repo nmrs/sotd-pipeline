@@ -1,3 +1,4 @@
+import subprocess
 from pathlib import Path
 
 from sotd.pipeline_supervisor.publish import publish_bundle
@@ -38,3 +39,19 @@ def test_publish_delete_removes_stale_months(tmp_path: Path):
     (stale / "2020-01.json").write_text("{}")
     assert publish_bundle(data, bundle) is True
     assert not (stale / "2020-01.json").exists()
+
+
+def test_publish_stops_at_first_failed_slice(tmp_path: Path):
+    data = make_bundle_source(tmp_path)
+    bundle = tmp_path / "bundle"
+    calls = []
+
+    def failing_run(cmd, capture_output, text):
+        calls.append(cmd)
+        return subprocess.CompletedProcess(cmd, 1, "", "boom")
+
+    assert publish_bundle(data, bundle, run=failing_run) is False
+    # Only the first slice is attempted; later slices and the month files
+    # must not be rsynced into a mixed bundle after a failure.
+    assert len(calls) == 1
+    assert "product_usage" in calls[0][-2]

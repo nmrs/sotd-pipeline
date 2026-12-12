@@ -41,7 +41,6 @@ def publish_bundle(
     runner = run or subprocess.run
     src = data_dir / "aggregated"
     dst = bundle_dir / "aggregated"
-    ok = True
     for slice_name in SLICES:
         slice_src = src / slice_name
         if not slice_src.is_dir():
@@ -49,9 +48,12 @@ def publish_bundle(
             # endpoints fall back to compute, so this is not a publish failure.
             logger.debug("slice %s missing at source; skipping", slice_name)
             continue
-        ok &= _rsync(runner, slice_src, dst / slice_name)
-    ok &= _rsync(runner, src, dst, include_months=True)
-    return ok
+        if not _rsync(runner, slice_src, dst / slice_name):
+            # Stop at the first failed slice: continuing would ship a mixed
+            # bundle (later slices new, the failed slice stale) even though
+            # the publish as a whole reports failure.
+            return False
+    return _rsync(runner, src, dst, include_months=True)
 
 
 def _rsync(runner, src: Path, dst: Path, *, include_months: bool = False) -> bool:
