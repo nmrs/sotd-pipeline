@@ -117,7 +117,21 @@ def run_nightly(
 
     # Catalog delivery: the pull updated /app/data only; match reads /data.
     # Sync the operator-authored match inputs, THEN hash the volume.
-    sync_match_inputs(repo_dir / "data", data_dir)
+    try:
+        sync_match_inputs(repo_dir / "data", data_dir)
+    except Exception:
+        # A half-synced volume must never look converged, so the night
+        # aborts here — but as a recorded failed run, not an unrecorded
+        # crash: otherwise repeated sync failures never move
+        # consecutive_failures, the alertable signal.
+        logger.exception("catalog sync failed; aborting night before hash")
+        last_run_status.labels(phase="sync").set(0)
+        result.phases["sync"] = False
+        _record_run_outcome(result)
+        persist_metrics_state()
+        return result
+    last_run_status.labels(phase="sync").set(1)
+    result.phases["sync"] = True
 
     stored = _read_hash(data_dir)
     new_hash = catalog_hash(data_dir)
