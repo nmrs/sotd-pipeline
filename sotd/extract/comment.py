@@ -7,7 +7,7 @@ from typing import Optional
 
 from sotd.extract.fields import extract_field_with_pattern, get_compiled_patterns
 from sotd.extract.override_manager import OverrideManager
-from sotd.utils.aliases import FIELD_ALIASES
+from sotd.utils.aliases import FIELD_ALIASES, FIELD_MARKER_ALIASES
 from sotd.utils.extract_normalization import normalize_for_matching
 from sotd.utils.text import preprocess_body
 
@@ -15,22 +15,9 @@ logger = logging.getLogger(__name__)
 
 # Labels that mark the start of a new SOTD field line, including non-extracted ones
 # (e.g. Post Shave). Used to avoid joining wrapped values into the next field.
-_FIELD_MARKER_ALIASES = sorted(
-    {
-        *(alias for aliases in FIELD_ALIASES.values() for alias in aliases),
-        "pre-shave",
-        "presave",
-        "prep",
-        "post shave",
-        "post-shave",
-        "aftershave",
-        "fragrance",
-        "scent",
-        "edp",
-    },
-    key=len,
-    reverse=True,
-)
+# Single source of truth lives in sotd/utils/aliases.py (FIELD_MARKER_ALIASES),
+# shared with the same-line stop lookahead in fields.py.
+_FIELD_MARKER_ALIASES = FIELD_MARKER_ALIASES
 _FIELD_MARKER_PATTERN: Optional[re.Pattern[str]] = None
 
 

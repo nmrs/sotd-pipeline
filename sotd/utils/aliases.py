@@ -22,3 +22,27 @@ FIELD_ALIASES = {
     # "post-shave": ["post-shave"],
     # "fragrance": ["fragrance", "scent", "edp"],
 }
+
+# Labels that mark the start of a new SOTD field, including non-extracted
+# ones (e.g. Post Shave). Single source of truth shared by the line-start
+# detector (extract/comment.py) and the same-line stop lookahead
+# (extract/fields.py), so the two agree on what counts as a field marker.
+# Sorted longest-first so multi-word labels win over their prefixes in
+# regex alternation.
+FIELD_MARKER_ALIASES = sorted(
+    {
+        *(alias for aliases in FIELD_ALIASES.values() for alias in aliases),
+        "pre-shave",
+        "presave",
+        "preshave",
+        "prep",
+        "post shave",
+        "post-shave",
+        "aftershave",
+        "fragrance",
+        "scent",
+        "edp",
+    },
+    key=len,
+    reverse=True,
+)

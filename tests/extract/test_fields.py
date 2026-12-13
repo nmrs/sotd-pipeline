@@ -188,6 +188,16 @@ def test_extract_field_multi_field_same_line():
     assert extract_field(no_period_separator, "blade") == "Personna Platinum"
 
 
+def test_extract_field_stops_at_non_extracted_marker():
+    """Survey #27(a): non-extracted labels (Post Shave, Aftershave) stop capture."""
+    assert (
+        extract_field("* **Lather:** Stirling Soap.* **Post Shave:** Nivea balm", "soap")
+        == "Stirling Soap"
+    )
+    assert extract_field("Soap: Foo Aftershave: Bar", "soap") == "Foo"
+    assert extract_field("* **Blade:** Astra SP * **Post Shave:** Old Spice", "blade") == "Astra SP"
+
+
 def test_extract_field_equals_delimiter_priority():
     """Test that equals sign delimiter has lower priority than colon and dash."""
     # Colon should match before equals

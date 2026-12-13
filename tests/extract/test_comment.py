@@ -500,16 +500,78 @@ def test_parse_comment_multi_field_same_line():
     assert result["blade"]["normalized"] == "Wizamet - Super Iridium"
 
     assert "soap" in result
-    # Note: "Post Shave" is not a recognized field, so extraction continues to end of line
-    # This is expected behavior - we only stop at recognized field markers
-    assert result["soap"]["original"] == (
-        "Stirling Soap Co. - r/wetshaving l, Rich Moose soap.* **Post Shave:** "
-        "Stirling Soap Co. - Satsuma splash.* **Post Shave:** Stirling Soap Co. - Satsuma balm."
+    # "Post Shave" is a recognized next-field marker (survey #27(a)): the
+    # soap capture stops there instead of swallowing the aftershave lines.
+    assert result["soap"]["original"] == ("Stirling Soap Co. - r/wetshaving l, Rich Moose soap")
+    assert result["soap"]["normalized"] == ("Stirling Soap Co. - r/wetshaving l, Rich Moose soap")
+
+
+def test_parse_comment_bare_next_field_marker_stops_capture():
+    """Survey #27(a): a same-line next-field marker stops the capture.
+
+    The stop lookahead is built from the wider marker set (extracted aliases
+    plus non-extracted labels like Aftershave / Post Shave / Fragrance), and
+    each marker also has a bare form — no bullet or `.*` prefix required.
+    """
+    cases = [
+        # (body, field, expected original)
+        ("Soap: Foo Aftershave: Bar", "soap", "Foo"),
+        ("Soap: Foo Blade: Bar", "soap", "Foo"),
+        ("Soap: Foo Post Shave: Bar", "soap", "Foo"),
+        ("Soap: Foo Scent: Bar", "soap", "Foo"),
+        ("Soap: Foo EDP: Bar", "soap", "Foo"),
+        ("Soap: Foo Pre-Shave: Bar", "soap", "Foo"),
+        ("Soap: Foo Aftershave = Bar", "soap", "Foo"),
+        ("Soap: Foo * Aftershave: Bar", "soap", "Foo"),
+        ("Soap: Foo * Post Shave: Bar", "soap", "Foo"),
+        ("Soap: Foo * Fragrance: Bar", "soap", "Foo"),
+        ("Razor: Blackbird Blade: Feather", "razor", "Blackbird"),
+        ("Brush: Simpson Chubby Razor: Gillette Slim", "brush", "Simpson Chubby"),
+    ]
+    for body, field, expected in cases:
+        result = parse_comment({"body": body})
+        assert result is not None, body
+        assert result[field]["original"] == expected, body
+
+
+def test_parse_comment_bare_marker_limits():
+    """Survey #27(a) scope limits, pinned so a future widening re-checks them.
+
+    - A bare marker followed by a dash is NOT a stop: it is indistinguishable
+      from the product-name separator ("Rock Bottom Soap - Barber Shoppe").
+    - A bare bold marker ("**Aftershave:**") is NOT a stop: stopping there
+      collapses doubled-marker lines to a marker-only value and the field
+      vanishes (needs a retry-next-match change first).
+    - A bare marker for the field's OWN aliases is NOT a stop: product names
+      repeat their own field word ("Shave Soap: Honey and Leather").
+    """
+    assert (
+        parse_comment({"body": "Soap: Foo Aftershave - Bar"})["soap"]["original"]
+        == "Foo Aftershave - Bar"
     )
-    assert result["soap"]["normalized"] == (
-        "Stirling Soap Co. - r/wetshaving l, Rich Moose soap. Post Shave: "
-        "Stirling Soap Co. - Satsuma splash. Post Shave: Stirling Soap Co. - Satsuma balm"
+    assert (
+        parse_comment({"body": "Soap: Foo **Aftershave:** Bar"})["soap"]["original"]
+        == "Foo **Aftershave:** Bar"
     )
+    assert parse_comment(
+        {"body": "Soap: The American Gentleman Soap Co. - Shave Soap: Honey and Leather"}
+    )["soap"]["original"] == ("The American Gentleman Soap Co. - Shave Soap: Honey and Leather")
+
+
+def test_parse_comment_doubled_marker_keeps_field():
+    """A doubled marker line must still yield the field (no vanish).
+
+    `* **Razor:** * **Razor:** <value>` is a poster typo; the value keeps
+    the duplicate marker text (as before the #27(a) fix) but the field
+    itself must survive — a stop that collapses the value to `*`/`**`
+    would drop it entirely.
+    """
+    result = parse_comment(
+        {"body": "* **Razor:** * **Razor:** 1940's GEM Micromatic Single blade \n* **Blade:** GEM"}
+    )
+    assert result is not None
+    assert "razor" in result
+    assert "1940's GEM Micromatic Single blade" in result["razor"]["original"]
 
 
 def test_parse_comment_multiple_lather_entries_line_order():

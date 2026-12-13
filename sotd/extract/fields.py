@@ -1,10 +1,11 @@
 import re
 from typing import Optional
 
-from sotd.utils.aliases import FIELD_ALIASES
+from sotd.utils.aliases import FIELD_ALIASES, FIELD_MARKER_ALIASES
 
-# Cache for next field stop pattern (built once, reused)
-_next_field_stop_pattern: Optional[str] = None
+# Cache for next-field stop patterns, keyed by the excluded alias set
+# (one variant per field — see _build_next_field_stop_pattern).
+_next_field_stop_patterns: dict[frozenset, str] = {}
 
 # Cache for compiled per-alias patterns (built once per alias, reused).
 # get_patterns() rebuilds 17 long pattern strings per call — each embedding
@@ -30,7 +31,7 @@ def get_compiled_patterns(alias: str) -> list[re.Pattern[str]]:
     return cached
 
 
-def _build_next_field_stop_pattern() -> str:
+def _build_next_field_stop_pattern(exclude_aliases: frozenset = frozenset()) -> str:
     """
     Build a regex pattern that matches any next field marker on the same line.
 
@@ -38,26 +39,39 @@ def _build_next_field_stop_pattern() -> str:
     when another field marker is encountered (e.g., when multiple fields
     appear on the same line separated by field markers).
 
+    The marker set is FIELD_MARKER_ALIASES (sotd/utils/aliases.py) — the
+    extracted field aliases plus the non-extracted labels (pre-shave,
+    post shave, aftershave, fragrance, scent, edp, ...), the same set the
+    line-start detector in extract/comment.py uses. Previously only the
+    extracted aliases were used, so a same-line `* Aftershave:` or
+    `* Post Shave:` never stopped the capture.
+
+    Each marker has a bare form too: a marker preceded only by whitespace
+    and followed by a colon or equals sign (`Soap: Foo Aftershave: Bar`).
+    Previously every variant required a `.* ` or bullet prefix, so even
+    in-set aliases (`Soap: Foo Blade: Bar`) over-captured when bare. A bare
+    marker followed by a dash is deliberately NOT a stop: it is
+    indistinguishable from the product-name separator (`Rock Bottom Soap -
+    Barber Shoppe`).
+
+    `exclude_aliases` is the alias set of the field being extracted: its
+    bare form is NOT a stop, because product names repeat their own field
+    word followed by a colon (`The American Gentleman Soap Co. - Shave
+    Soap: Honey and Leather` is one product, not a soap field followed by
+    another). Other fields' markers and the non-extracted labels are
+    always stops. The prefixed variants (.* / bullet) keep all aliases —
+    the prefix already disambiguates them from product names.
+
     Returns:
         Regex pattern string for use in positive lookahead
     """
-    global _next_field_stop_pattern
+    cached = _next_field_stop_patterns.get(exclude_aliases)
+    if cached is not None:
+        return cached
 
-    if _next_field_stop_pattern is not None:
-        return _next_field_stop_pattern
-
-    # Collect all field aliases
-    all_aliases = []
-    for field_aliases in FIELD_ALIASES.values():
-        all_aliases.extend(field_aliases)
-
-    # Remove duplicates while preserving order
-    seen = set()
-    unique_aliases = []
-    for alias in all_aliases:
-        if alias not in seen:
-            seen.add(alias)
-            unique_aliases.append(alias)
+    # All field-marker labels, longest first (FIELD_MARKER_ALIASES is
+    # already sorted that way), so multi-word labels win over prefixes.
+    unique_aliases = FIELD_MARKER_ALIASES
 
     # Build pattern alternatives for each alias
     # Handle spaces in aliases (e.g., "straight razor", "shaving brush")
@@ -80,13 +94,24 @@ def _build_next_field_stop_pattern() -> str:
         alias_patterns.append(rf"[-*]\s+\*\*\s*\b{escaped_alias}\b\s*[-:=]")
         # Pattern 6: * Field: (with bullet prefix, simple)
         alias_patterns.append(rf"[-*]\s+\b{escaped_alias}\b\s*[-:=]")
+        # Pattern 7: bare Field: (no bullet or .* prefix, e.g. "Soap: Foo Blade: Bar").
+        # Colon/equals only: a bare marker followed by a dash ("Soap - ...",
+        # "Razor - ...") is indistinguishable from the standard product-name
+        # separator ("Rock Bottom Soap - Barber Shoppe"), so dash-bare stays
+        # uncaptured. Bold bare markers ("**Aftershave:**") are likewise out
+        # of scope: stopping at them collapses doubled-marker lines
+        # ("* **Razor:** * **Razor:** ...") to a marker-only value and the
+        # field vanishes; fixing that needs a retry-next-match change.
+        # Skipped for the field's own aliases (see docstring).
+        if alias not in exclude_aliases:
+            alias_patterns.append(rf"\s+\b{escaped_alias}\b\s*[:=]")
 
     # Combine all patterns with alternation
     combined_pattern = "|".join(alias_patterns)
 
     # Cache the result
-    _next_field_stop_pattern = combined_pattern
-    return _next_field_stop_pattern
+    _next_field_stop_patterns[exclude_aliases] = combined_pattern
+    return combined_pattern
 
 
 def extract_field(line: str, field: str) -> Optional[str]:
@@ -176,8 +201,13 @@ def get_patterns(alias: str) -> list[str]:
     All patterns use non-greedy matching with lookahead to stop at next field marker
     when multiple fields appear on the same line.
     """
-    # Get the stop pattern for next field markers
-    next_field_pattern = _build_next_field_stop_pattern()
+    # Get the stop pattern for next field markers, excluding this alias's
+    # own field aliases from the bare form (see _build_next_field_stop_pattern).
+    own_aliases = next(
+        (aliases for aliases in FIELD_ALIASES.values() if alias in aliases),
+        [],
+    )
+    next_field_pattern = _build_next_field_stop_pattern(frozenset(own_aliases))
     # Build lookahead that stops at next field marker or end of line
     stop_lookahead = rf"(?={next_field_pattern}|$)"
 
