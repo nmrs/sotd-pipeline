@@ -466,6 +466,63 @@ def test_parse_comment_soap_list_item_preferred_over_narrative():
     assert result["soap"]["normalized"] == "Palmolive - Classic"
 
 
+def test_parse_comment_line_order_beats_pattern_priority_across_lines():
+    """Test that line order dominates pattern priority across lines.
+
+    Within one line, pattern order decides (pattern 0 bold list beats
+    pattern 1 plain explicit). Across lines, the earlier line wins
+    regardless of format: a plain "Razor:" line on line 1 beats a bold
+    list "* **Razor:**" line on line 3. This pins the line-major order
+    of the high-priority pass in parse_comment ("earlier lines
+    (product listings) are preferred over later lines (descriptions)").
+    """
+    comment = {
+        "body": "\n".join(
+            [
+                "Razor: Rockwell 6S",
+                "Blade: Feather Hi-Stainless",
+                "* **Razor:** Blackbird Brass",
+                "Brush: Simpson Chubby 2",
+                "Soap: Barrister and Mann Seville",
+            ]
+        )
+    }
+    result = parse_comment(comment)
+    assert result is not None
+    assert "razor" in result
+    # Earlier plain line wins over the later bold list line
+    assert result["razor"]["original"] == "Rockwell 6S"
+    assert result["razor"]["normalized"] == "Rockwell 6S"
+
+
+def test_parse_comment_prose_line_beats_later_list_entry():
+    """Test that an earlier prose line with a marker beats a later list entry.
+
+    Survey item #27(c): a narrative mention on line 1 beats the actual
+    list entry on line 3, because the high-priority pass is line-major.
+    This pins the current behavior, not a judgment that it is ideal:
+    whether a prose line should yield to a later structured list entry
+    is a design decision for the maintainer.
+    """
+    comment = {
+        "body": "\n".join(
+            [
+                "Razor: Rockwell 6S was great today, smooth shave.",
+                "Blade: Feather Hi-Stainless",
+                "* **Razor:** Blackbird Brass",
+                "Brush: Simpson Chubby 2",
+                "Soap: Barrister and Mann Seville",
+            ]
+        )
+    }
+    result = parse_comment(comment)
+    assert result is not None
+    assert "razor" in result
+    # Earlier prose line wins over the later list entry (line-major order)
+    assert result["razor"]["original"] == "Rockwell 6S was great today, smooth shave."
+    assert result["razor"]["normalized"] == "Rockwell 6S was great today, smooth shave"
+
+
 def test_parse_comment_multi_field_same_line():
     """Test parsing comment with multiple fields on the same line (user's specific case)."""
     # This is the actual case from data/extracted/2025-07.json line 19820-19833
