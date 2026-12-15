@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Iterable
 
-from sotd.extract.fields import extract_field_with_pattern, get_patterns
+from sotd.extract.fields import PATTERN_DESCRIPTIONS, extract_field_with_pattern, get_patterns
 from sotd.utils.aliases import FIELD_ALIASES
 from sotd.utils.text import preprocess_body
 
@@ -72,13 +72,21 @@ def analyze_garbage_leading_chars(
             for comment in data.get("data", []):
                 for field in fields:
                     value = comment.get(field)
-                    if not isinstance(value, str):
+                    # Extracted fields are dicts {"original": ..., "normalized": ...};
+                    # plain strings are accepted too (older/other inputs).
+                    if isinstance(value, dict):
+                        text = value.get("original") or value.get("normalized")
+                    elif isinstance(value, str):
+                        text = value
+                    else:
                         continue
-                    match = re.match(r"^\W+", value)
+                    if not text:
+                        continue
+                    match = re.match(r"^\W+", text)
                     if match:
                         key = match.group()
                         garbage_counter[key] += 1
-                        examples.setdefault(key, []).append((field, value))
+                        examples.setdefault(key, []).append((field, text))
 
     print(f"\nTop {top_n} leading non-word character sequences:\n")
     for seq, count in garbage_counter.most_common(top_n):
@@ -179,36 +187,35 @@ def analyze_pattern_usage(paths: Iterable[Path]) -> None:
     """
     Analyze which extraction patterns match razor fields in comment files.
 
-    Processes all provided comment files, tracks which pattern index (0-14)
+    Processes all provided comment files, tracks which pattern index (0-16)
     matched each razor field extraction, and prints a table of usage statistics.
+
+    Mirrors production order (parse_comment): two passes, line-major. The high
+    pass tries every line in order against the high-priority patterns (0-15,
+    alias order then pattern order within an alias); the low pass retries the
+    lines against pattern 16 (ambiguous) only if the high pass found nothing.
+    Descriptions come from fields.PATTERN_DESCRIPTIONS, indexed by the same
+    list position get_patterns() returns, so they cannot drift from the
+    numbering again.
     """
     pattern_counts = Counter()
     total_razors = 0
 
-    # Pattern descriptions based on get_patterns() comments (ordered by frequency)
-    pattern_descriptions = {
-        0: "Markdown bold: * **alias:** value",
-        1: "Simple explicit: Field: Value",
-        2: "Markdown bold: * **alias**: value",
-        3: "Emoji-prefixed: *alias:* value",
-        4: "Emoji-prefixed: *alias:* value (variant 2)",
-        5: "Markdown bold: * **Field** Value (no separator)",
-        6: "Emoji-prefixed: *alias:* value (variant)",
-        7: "Markdown bold: * **alias - value**",
-        8: "Underscore: __alias:__ value",
-        9: "Forward slash: **alias //** value",
-        10: "Checkmark: ✓Field: Value",
-        11: "Double hash: ##alias## - value",
-        12: "Simple explicit: Field - Value",
-        13: "Ambiguous: Field Value (no markers)",
-    }
-
-    # Get razor patterns for base "razor" alias (this gives us the 0-13 pattern indices)
-    base_patterns = get_patterns("razor")
-    patterns_per_alias = len(base_patterns)  # Should be 14 (0-13)
-
     # Get all aliases for razor (to match actual extraction behavior)
     aliases = FIELD_ALIASES.get("razor", ["razor"])
+
+    # Split each alias's patterns the way parse_comment splits them: all but
+    # the last pattern per alias are high priority, the last is low. Lists are
+    # alias-major (all of one alias's patterns, then the next alias's).
+    high: list[tuple[int, str]] = []
+    low: list[tuple[int, str]] = []
+    for alias in aliases:
+        alias_patterns = get_patterns(alias)
+        for pattern_index, pattern in enumerate(alias_patterns):
+            if pattern_index < len(alias_patterns) - 1:
+                high.append((pattern_index, pattern))
+            else:
+                low.append((pattern_index, pattern))
 
     # Process all comment files
     for path in paths:
@@ -234,16 +241,17 @@ def analyze_pattern_usage(paths: Iterable[Path]) -> None:
             # Remove markdown links (same as parse_comment)
             lines = [re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", line) for line in lines]
 
-            # Try patterns in order (pattern priority), then lines, matching actual extraction logic
+            # Mirror production: high pass, line-major, then low pass.
+            # (The alias prefilter and wrapped-continuation join in
+            # parse_comment do not change which pattern matches first, so
+            # they are not replicated here.)
             matched_pattern_index = None
-            for alias in aliases:
-                alias_patterns = get_patterns(alias)
-                for pattern_index_in_alias, pattern in enumerate(alias_patterns):
-                    for line in lines:
+            for pattern_list in (high, low):
+                for line in lines:
+                    for pattern_index, pattern in pattern_list:
                         value = extract_field_with_pattern(line, "razor", pattern)
                         if value:
-                            # Map pattern index back to base "razor" pattern index (0-14)
-                            matched_pattern_index = pattern_index_in_alias
+                            matched_pattern_index = pattern_index
                             break
                     if matched_pattern_index is not None:
                         break
@@ -262,7 +270,7 @@ def analyze_pattern_usage(paths: Iterable[Path]) -> None:
 
     # Create list of all patterns with their counts (0 for unmatched)
     all_patterns = []
-    for pattern_index in range(patterns_per_alias):
+    for pattern_index in range(len(PATTERN_DESCRIPTIONS)):
         count = pattern_counts.get(pattern_index, 0)
         all_patterns.append((pattern_index, count))
 
@@ -271,7 +279,11 @@ def analyze_pattern_usage(paths: Iterable[Path]) -> None:
 
     for pattern_index, count in sorted_patterns:
         percentage = (count / total_razors * 100) if total_razors > 0 else 0
-        description = pattern_descriptions.get(pattern_index, f"Pattern {pattern_index}")
+        description = (
+            PATTERN_DESCRIPTIONS[pattern_index]
+            if pattern_index < len(PATTERN_DESCRIPTIONS)
+            else f"Pattern {pattern_index}"
+        )
         print(f"{pattern_index:<8} | {description:<45} | {count:<10,} | {percentage:>9.2f}%")
 
     print("-" * 80)

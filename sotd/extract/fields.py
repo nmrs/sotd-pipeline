@@ -163,11 +163,15 @@ def get_patterns(alias: str) -> list[str]:
     Get extraction patterns for a field alias, ordered by frequency/priority.
 
     Patterns are tried in order (0=highest priority, last=lowest priority).
-    Patterns 0-14 have explicit markers (colon : or dash -) - highest priority.
-    Patterns 14a-14b have explicit markers with equals sign (=) - medium priority.
-    Pattern 15 is ambiguous (no explicit markers) and must remain last.
+    Patterns are numbered contiguously 0-16 by list position: the index IS the
+    pattern number. (An earlier numbering skipped 4 and used 0b/14a/14b suffixes;
+    that gap drifted the pattern-usage diagnostics in analyze.py, so the labels
+    are now the list indices.)
+    Patterns 0-15 have explicit markers (colon : or dash -) - highest priority;
+    patterns 14-15 use the equals sign (=) and are medium priority within that
+    group. Pattern 16 is ambiguous (no explicit markers) and must remain last.
 
-    Pattern 0 requires list item prefix (* or -) and is preferred over pattern 0b
+    Pattern 0 requires list item prefix (* or -) and is preferred over pattern 1
     which matches narrative text without the prefix.
 
     Order is based on actual usage frequency from 2020-2025 data analysis.
@@ -194,19 +198,19 @@ def get_patterns(alias: str) -> list[str]:
         # Colon/dash BEFORE second ** (e.g., * **Razor:** Blackbird)
         # Also matches when field appears after another: .* **Razor:**
         rf"{field_separator_prefix}[-*]\s+\*\*\b{alias}\b\s*[-:]\s*\*\*\s*(.+?){stop_lookahead}",  # * **alias:** value (list item)
-        # Pattern 0b: Markdown bold without list prefix: **alias:** value (lower priority)
+        # Pattern 1: Markdown bold without list prefix: **alias:** value (lower priority)
         # No * or - prefix (narrative text) - lower priority than list items
         # Colon/dash BEFORE second ** (e.g., **Razor:** Blackbird in narrative)
         # Also matches when field appears after another: .* **Razor:**
         rf"{field_separator_prefix}\*\*\b{alias}\b\s*[-:]\s*\*\*\s*(.+?){stop_lookahead}",  # **alias:** value (narrative)
-        # Pattern 1: Simple explicit: Field: Value (20.66% usage - second most common)
+        # Pattern 2: Simple explicit: Field: Value (20.66% usage - second most common)
         # Also matches when field appears after another: .* Field:
         rf"{field_separator_prefix}(?:[-*•‣⁃▪‧·~+]*\s*)?\b{alias}\b\s*[-:]\s*(.+?){stop_lookahead}",  # * alias: value (word boundary)
-        # Pattern 2: Markdown bold: * **alias**: value (2.67% usage)
+        # Pattern 3: Markdown bold: * **alias**: value (2.67% usage)
         # Colon/dash AFTER second ** (e.g., * **Razor**: Blackbird)
         # Also matches when field appears after another: .* **Razor**:
         rf"{field_separator_prefix}(?:[-*]\s*)?\*\*\b{alias}\b\*\*\s*[-:]\s*(.+?){stop_lookahead}",  # * **alias**: value
-        # Pattern 3: Emoji-prefixed: *alias:* value (0.50% usage)
+        # Pattern 4: Emoji-prefixed: *alias:* value (0.50% usage)
         rf"{field_separator_prefix}[^\w\s]?\s*\*\b{alias}\b\*\s*[-:]\s*(.+?){stop_lookahead}",  # emoji-prefixed *alias:* value
         # Pattern 5: Emoji-prefixed: *alias:* value variant 2 (0.43% usage)
         # emoji-prefixed *alias:* value (variant 2)
@@ -234,15 +238,41 @@ def get_patterns(alias: str) -> list[str]:
         rf"{field_separator_prefix}(?:[-*•‣⁃▪‧·~+]\s*)?\#\#\b{alias}\b\#\#\s*[-:]\s*(.+?){stop_lookahead}",  # ##alias## - value
         # Pattern 13: Simple explicit: Field - Value (0.00% usage)
         rf"{field_separator_prefix}(?:[-*•‣⁃▪‧·~+]*\s*)?\b{alias}\b\s+[-:]\s*(.+?){stop_lookahead}",  # * alias - value (word boundary)
-        # Pattern 14a: Simple explicit with equals: * Field = Value (medium priority, after : and -)
+        # Pattern 14: Simple explicit with equals: * Field = Value (medium priority, after : and -)
         # List item format with equals sign delimiter
         rf"{field_separator_prefix}[-*]\s+\b{alias}\b\s*=\s*(.+?){stop_lookahead}",  # * alias = value (list item)
-        # Pattern 14b: Simple explicit with equals: Field = Value (medium priority, after : and -)
+        # Pattern 15: Simple explicit with equals: Field = Value (medium priority, after : and -)
         # Narrative format with equals sign delimiter
         rf"{field_separator_prefix}\b{alias}\b\s*=\s*(.+?){stop_lookahead}",  # alias = value (narrative)
-        # Pattern 15: Ambiguous format (0.08% usage - MUST REMAIN LAST)
+        # Pattern 16: Ambiguous format (0.08% usage - MUST REMAIN LAST)
         # This pattern is tried last and only matches if no explicit markers found
         # Note: This pattern already has negative lookahead for :, -, and =, so we add
         # the next field stop pattern as an additional constraint
         rf"{field_separator_prefix}\b{alias}\b\s+(?![^:]*:)(?![^\-]*\-)(?![^=]*=)(.+?){stop_lookahead}",  # Field product (no colon/dash/equals)
     ]
+
+
+# Human-readable labels for the patterns returned by get_patterns(), in the
+# same order. This is the single source of truth for pattern numbers: the
+# diagnostics in analyze.py print these by list index, so the two lists
+# must stay parallel (pinned by test_pattern_descriptions_match_get_patterns).
+# Keep the wording aligned with the per-pattern comments in get_patterns().
+PATTERN_DESCRIPTIONS: tuple[str, ...] = (
+    "Markdown bold: * **alias:** value (list item)",
+    "Markdown bold: **alias:** value (narrative)",
+    "Simple explicit: Field: Value",
+    "Markdown bold: * **alias**: value",
+    "Emoji-prefixed: *alias:* value",
+    "Emoji-prefixed: *alias:* value (variant 2)",
+    "Markdown bold: * **Field** Value (no separator)",
+    "Emoji-prefixed: *alias:* value (variant)",
+    "Markdown bold: * **alias - value**",
+    "Underscore: __alias:__ value",
+    "Forward slash: **alias //** value",
+    "Checkmark: ✓Field: Value",
+    "Double hash: ##alias## - value",
+    "Simple explicit: Field - Value",
+    "Simple explicit with equals: * Field = Value (list item)",
+    "Simple explicit with equals: Field = Value (narrative)",
+    "Ambiguous: Field Value (no markers)",
+)

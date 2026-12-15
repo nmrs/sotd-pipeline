@@ -91,8 +91,8 @@ _FIELD_PATTERNS: dict[str, _FieldPatterns] = {}
 def _get_field_patterns(field: str) -> _FieldPatterns:
     """Return a field's cached (aliases, high, low) pattern lists.
 
-    High priority is patterns 0-14b (all but the last per alias), low
-    priority is pattern 15 (ambiguous, last per alias) — the same split
+    High priority is patterns 0-15 (all but the last per alias), low
+    priority is pattern 16 (ambiguous, last per alias) — the same split
     parse_comment used when it built these lists per comment.
     """
     cached = _FIELD_PATTERNS.get(field)
@@ -150,9 +150,9 @@ def parse_comment(
 
     # Process fields with line-by-line extraction and priority buckets
     # Algorithm:
-    # 1. First pass: For each line (in order), try all high-priority patterns (0-14b with explicit markers)
+    # 1. First pass: For each line (in order), try all high-priority patterns (0-15 with explicit markers)
     #    Return on first match found
-    # 2. Second pass: If no match found, for each line (in order), try all low-priority patterns (15, ambiguous)
+    # 2. Second pass: If no match found, for each line (in order), try all low-priority patterns (16, ambiguous)
     #    Return on first match found
     # This ensures earlier lines (product listings) are preferred over later lines (descriptions)
     for field in ("razor", "blade", "brush", "soap"):
