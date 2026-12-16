@@ -50,7 +50,7 @@ def _process_month(
     result = {
         "meta": {
             "month": ym,
-            "extracted_at": datetime.utcnow().replace(tzinfo=timezone.utc).isoformat(),
+            "extracted_at": datetime.now(timezone.utc).isoformat(),
             "shave_count": len(extracted),
             "skipped_count": len(skipped),
         },
@@ -60,8 +60,9 @@ def _process_month(
     out_path = base_path / "extracted" / f"{year:04d}-{month:02d}.json"
     monitor.set_record_count(len(extracted))
     monitor.set_file_sizes(base_path / "comments" / f"{ym}.json", out_path)
-    if force and out_path.exists():
-        out_path.unlink()
+    # No pre-unlink: save_month_file writes atomically (tmp file + replace),
+    # so a failed save leaves the previous output intact. Unlinking first
+    # would lose it on any crash between the unlink and the replace.
     monitor.start_file_io_timing()
     save_month_file(month=ym, result=result, out_dir=base_path / "extracted")
     monitor.end_file_io_timing()

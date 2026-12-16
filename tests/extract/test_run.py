@@ -572,3 +572,61 @@ def test_dropped_month_warned_in_summary(tmp_path, caplog):
     assert "Skipped 1 month(s) with missing input files: 2025-02" in caplog.text
     # The present month still processed.
     assert (tmp_path / "extracted" / "2025-01.json").exists()
+
+
+# --- C10 #27(f): extract run.py hygiene -------------------------------------
+# _process_month used datetime.utcnow() (deprecated since Python 3.12) and
+# unlinked the previous output before save_month_file, although the save is
+# already atomic (tmp file + replace) — a crash mid-save lost the previous
+# output instead of leaving it intact.
+
+
+def test_process_month_extracted_at_tz_aware_no_deprecation(tmp_path):
+    """extracted_at is tz-aware UTC and _process_month emits no DeprecationWarning."""
+    import warnings
+    from datetime import datetime, timezone
+
+    from sotd.extract.run import _process_month
+
+    _write_comments_file(
+        tmp_path,
+        "2025-01",
+        [{"id": "1", "body": "* **Razor:** Blackbird"}],
+    )
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        result = _process_month(2025, 1, tmp_path, debug=False, force=True)
+
+    assert result is not None
+    extracted_at = datetime.fromisoformat(result["meta"]["extracted_at"])
+    assert extracted_at.tzinfo is not None
+    assert extracted_at.utcoffset() == timezone.utc.utcoffset(None)
+
+
+def test_process_month_failed_save_preserves_previous_output(tmp_path, monkeypatch):
+    """A failed save under --force leaves the previous extracted file intact."""
+    import pytest
+
+    import sotd.extract.run as run_mod
+    from sotd.extract.run import _process_month
+
+    _write_comments_file(
+        tmp_path,
+        "2025-01",
+        [{"id": "1", "body": "* **Razor:** Blackbird"}],
+    )
+    out_path = tmp_path / "extracted" / "2025-01.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    previous = b'{"meta": {"month": "2025-01"}, "sentinel": true}'
+    out_path.write_bytes(previous)
+
+    def failing_save(*args, **kwargs):
+        raise OSError("simulated crash mid-save")
+
+    monkeypatch.setattr(run_mod, "save_month_file", failing_save)
+
+    with pytest.raises(OSError, match="simulated crash mid-save"):
+        _process_month(2025, 1, tmp_path, debug=False, force=True)
+
+    assert out_path.read_bytes() == previous
