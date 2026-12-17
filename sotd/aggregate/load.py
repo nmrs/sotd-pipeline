@@ -3,6 +3,7 @@ import logging
 from pathlib import Path
 from typing import Any
 
+from sotd.aggregate.utils.validation import validate_enriched_structure
 from sotd.utils.file_io import load_json_data
 
 logger = logging.getLogger(__name__)
@@ -67,9 +68,13 @@ def load_enriched_data(month: str, data_dir: Path) -> list[dict[str, Any]]:
     # Type assertion to help type checker understand data is a list
     data_list: list[dict[str, Any]] = data
 
-    # Basic validation: check for required fields in at least one record
-    if data_list and not isinstance(data_list[0], dict):  # type: ignore
-        raise ValueError(f"Malformed record structure in {file_path}")
+    # Structural validation: every record must be a dict, and every present
+    # product field must be a dict whose "matched" is a dict or None.
+    # Previously only data_list[0] was checked, so a malformed record later
+    # in the file reached the aggregators, which surfaced it as an opaque
+    # AttributeError — or, on the annual path (which loads without
+    # validate_records), silently dropped the whole month.
+    validate_enriched_structure(data_list, source=str(file_path))
     # Recovered or re-fetched month files can repeat the same comment records;
     # deduplicate by comment ID so no table or total_shaves is inflated.
     return dedupe_records_by_id(data_list)

@@ -54,6 +54,7 @@ from .aggregators.users import (
     aggregate_users,
 )
 from .utils.metrics import calculate_metadata
+from .utils.validation import validate_enriched_structure
 
 logger = logging.getLogger(__name__)
 
@@ -70,6 +71,12 @@ def validate_records(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
         # Check for required fields
         if "author" not in record:
             raise ValueError("Each record must have an 'author' field")
+
+    # Structural check: every present product field must be a dict whose
+    # "matched" is a dict or None (a malformed field otherwise reaches the
+    # aggregators as an opaque AttributeError). The dict check above runs
+    # first so its error message is unchanged.
+    validate_enriched_structure(records)
 
     return records
 

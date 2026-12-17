@@ -38,6 +38,32 @@ class TestDataQuality:
         with pytest.raises(ValueError, match="Each record must have an 'author' field"):
             validate_records([{"razor": {"matched": {"brand": "Test"}}}])
 
+    def test_validate_records_rejects_malformed_product_field(self):
+        """A product field that is not a dict must fail validation (survey #28(a))."""
+        records = [
+            {"author": "user1", "razor": {"matched": {"brand": "Test"}}},
+            {"author": "user2", "razor": "Gillette Tech"},
+        ]
+        with pytest.raises(ValueError, match="field 'razor' must be a dict"):
+            validate_records(records)
+
+    def test_validate_records_rejects_malformed_matched_value(self):
+        """A matched value that is neither a dict nor None must fail validation."""
+        records = [
+            {"author": "user1", "razor": {"matched": {"brand": "Test"}}},
+            {"author": "user2", "razor": {"matched": "Gillette Tech"}},
+        ]
+        with pytest.raises(ValueError, match="field 'razor.matched' must be a dict or None"):
+            validate_records(records)
+
+    def test_validate_records_accepts_unmatched_and_missing_fields(self):
+        """matched None and absent product fields are legitimate shapes."""
+        records = [
+            {"author": "user1", "razor": {"matched": None}},
+            {"author": "user2"},
+        ]
+        assert len(validate_records(records)) == 2
+
     def test_normalize_fields(self):
         """Test field normalization."""
         records = [

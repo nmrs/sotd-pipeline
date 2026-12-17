@@ -4,6 +4,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from sotd.aggregate.aggregators.core import aggregate_razors
 from sotd.aggregate.load import dedupe_records_by_id, load_enriched_data
 from sotd.aggregate.utils.metrics import calculate_metadata, calculate_shaves
@@ -77,6 +79,52 @@ class TestLoadEnrichedDataDedupe:
         records = [_record("t1_aaa"), _record("t1_bbb")]
         data_dir = self._write_month_file(tmp_path, records, wrapped=True)
         assert len(load_enriched_data("2020-01", data_dir)) == 2
+
+
+class TestLoadEnrichedDataStructure:
+    """load_enriched_data must reject malformed records anywhere in the file,
+    not just at index 0 (survey #28(a))."""
+
+    def _write_month_file(self, tmp_path: Path, records):
+        enriched_dir = tmp_path / "enriched"
+        enriched_dir.mkdir()
+        (enriched_dir / "2020-01.json").write_text(json.dumps(records))
+        return tmp_path
+
+    def test_rejects_non_dict_record_after_first(self, tmp_path):
+        records = [_record("t1_aaa"), "not-a-record"]
+        data_dir = self._write_month_file(tmp_path, records)
+        with pytest.raises(ValueError, match="index 1"):
+            load_enriched_data("2020-01", data_dir)
+
+    def test_rejects_string_product_field(self, tmp_path):
+        records = [
+            _record("t1_aaa", razor=("Gillette", "Tech")),
+            {"id": "t1_bbb", "author": "user1", "razor": "Gillette Tech"},
+        ]
+        data_dir = self._write_month_file(tmp_path, records)
+        with pytest.raises(ValueError, match="field 'razor' must be a dict"):
+            load_enriched_data("2020-01", data_dir)
+
+    def test_rejects_string_matched_value(self, tmp_path):
+        records = [
+            _record("t1_aaa", razor=("Gillette", "Tech")),
+            {"id": "t1_bbb", "author": "user1", "razor": {"matched": "Gillette Tech"}},
+        ]
+        data_dir = self._write_month_file(tmp_path, records)
+        with pytest.raises(ValueError, match="field 'razor.matched' must be a dict or None"):
+            load_enriched_data("2020-01", data_dir)
+
+    def test_accepts_unmatched_and_missing_fields(self, tmp_path):
+        # matched None (unmatched field) and an absent product field are
+        # legitimate enriched shapes and must still load.
+        records = [
+            {"id": "t1_aaa", "author": "user1", "razor": {"matched": None}},
+            {"id": "t1_bbb", "author": "user1"},
+            {"id": "t1_ccc", "author": "user1", "razor": {"original": "Gillette Tech"}},
+        ]
+        data_dir = self._write_month_file(tmp_path, records)
+        assert len(load_enriched_data("2020-01", data_dir)) == 3
 
 
 class TestDuplicateRecordDoesNotInflateCounts:
