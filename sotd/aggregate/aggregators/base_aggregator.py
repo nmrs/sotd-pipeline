@@ -132,6 +132,13 @@ class BaseAggregator(ABC):
         # Get grouping columns (name + any additional grouping fields)
         group_columns = self._get_group_columns(df)
 
+        # Validate preserved fields before grouping: brand/model/scent are
+        # carried with first(), so a group mixing distinct values would
+        # silently report whichever row pandas encounters first (input-order
+        # dependent). Fail loudly instead — a preserved field must be
+        # constant within each group.
+        self._validate_preserved_fields(df, group_columns)
+
         # Build aggregation dictionary: metrics + preserve brand/model/scent if present
         agg_dict: Dict[str, Any] = {"author": ["count", "nunique"]}
 
@@ -176,6 +183,42 @@ class BaseAggregator(ABC):
                 grouped.columns = list(group_columns) + ["shaves", "unique_users"]
 
         return grouped
+
+    def _validate_preserved_fields(self, df: pd.DataFrame, group_columns: List[str]) -> None:
+        """Fail loudly if a first()-preserved field varies within a group.
+
+        brand/model/scent are carried into the result with first(), so they
+        are only meaningful when constant within each group (today they are,
+        because ``name`` encodes brand+model/scent). A coarser grouping key
+        would otherwise silently report an arbitrary brand. NaN and "" both
+        mean "missing" (composite names are built with fillna("")), so they
+        count as one value.
+
+        Args:
+            df: DataFrame with extracted data and composite name
+            group_columns: Columns the data is grouped by
+
+        Raises:
+            ValueError: Naming the field, the group key, and the distinct
+                values found, when a preserved field varies within a group.
+        """
+        preserved = [
+            field
+            for field in ("brand", "model", "scent")
+            if field in df.columns and field not in group_columns
+        ]
+        if not preserved:
+            return
+        for key, group in df.groupby(group_columns):
+            for field in preserved:
+                distinct = sorted(set(group[field].fillna("").astype(str)))
+                if len(distinct) > 1:
+                    raise ValueError(
+                        f"Preserved field '{field}' varies within group {key}: "
+                        f"{distinct} — '{field}' is carried with first() but is "
+                        "not determined by the grouping columns; add it to the "
+                        "grouping columns or stop preserving it."
+                    )
 
     def _get_group_columns(self, df: pd.DataFrame) -> List[str]:
         """Get columns to use for grouping.

@@ -96,6 +96,59 @@ class MockAggregatorWithGrouping(BaseAggregator):
         return ["name", "category"]
 
 
+class MockAggregatorWithCoarseGrouping(BaseAggregator):
+    """Mock implementation grouping by a key coarser than name.
+
+    Extracts brand/model/category; groups by category alone, so brand and
+    model are preserved with first() and are only meaningful when constant
+    within a category.
+    """
+
+    @property
+    def IDENTIFIER_FIELDS(self) -> list[str]:
+        """Fields used for matching/grouping."""
+        return ["category"]
+
+    @property
+    def METRIC_FIELDS(self) -> list[str]:
+        """Calculated/metric fields."""
+        return ["shaves", "unique_users"]
+
+    @property
+    def RANKING_FIELDS(self) -> list[str]:
+        """Fields used for sorting/ranking."""
+        return ["shaves", "unique_users"]
+
+    def _extract_data(self, records):
+        """Extract test data with a coarse grouping field."""
+        extracted_data = []
+        for record in records:
+            product = record.get("test_product", {})
+            matched = product.get("matched", {})
+
+            if not matched or not matched.get("category"):
+                continue
+
+            extracted_data.append(
+                {
+                    "brand": matched.get("brand", ""),
+                    "model": matched.get("model", ""),
+                    "category": matched.get("category", ""),
+                    "author": record.get("author", "").strip(),
+                }
+            )
+
+        return extracted_data
+
+    def _create_composite_name(self, df):
+        """Create composite name from brand and model."""
+        return df["brand"].fillna("") + " " + df["model"].fillna("")
+
+    def _get_group_columns(self, df):
+        """Group by category alone."""
+        return ["category"]
+
+
 @pytest.fixture
 def test_aggregator():
     """Fixture for MockAggregator instance."""
@@ -751,3 +804,70 @@ class TestBaseAggregator:
         assert result[0]["brand"] in ["Rockwell", "Merkur"]
         assert result[1]["brand"] in ["Rockwell", "Merkur"]
         assert result[0]["brand"] != result[1]["brand"]  # Different brands
+
+
+class TestPreservedFieldValidation:
+    """Tests that first()-preserved fields are constant within each group.
+
+    Survey #28(c): brand/model/scent are carried with first(), which
+    silently reports an arbitrary value when the grouping key is coarser
+    than name. The base aggregator now fails loudly instead.
+    """
+
+    def test_preserved_field_varying_within_group_raises(self):
+        """A group mixing two brands fails with a ValueError naming the field."""
+        aggregator = MockAggregatorWithCoarseGrouping()
+        records = [
+            {
+                "test_product": {"matched": {"brand": "Acme", "model": "M1", "category": "Cat"}},
+                "author": "user1",
+            },
+            {
+                "test_product": {"matched": {"brand": "Beta", "model": "M2", "category": "Cat"}},
+                "author": "user2",
+            },
+        ]
+
+        with pytest.raises(ValueError, match="Preserved field 'brand'"):
+            aggregator.aggregate(records)
+
+    def test_preserved_field_constant_within_group_ok(self):
+        """A group with one brand and model throughout still aggregates."""
+        aggregator = MockAggregatorWithCoarseGrouping()
+        records = [
+            {
+                "test_product": {"matched": {"brand": "Acme", "model": "M1", "category": "Cat"}},
+                "author": "user1",
+            },
+            {
+                "test_product": {"matched": {"brand": "Acme", "model": "M1", "category": "Cat"}},
+                "author": "user2",
+            },
+        ]
+
+        result = aggregator.aggregate(records)
+
+        assert len(result) == 1
+        assert result[0]["category"] == "Cat"
+        assert result[0]["brand"] == "Acme"
+        assert result[0]["shaves"] == 2
+        assert result[0]["unique_users"] == 2
+
+    def test_preserved_field_missing_values_treated_as_same(self):
+        """NaN and "" both mean missing, so a group mixing them does not raise."""
+        import pandas as pd
+
+        aggregator = MockAggregator()
+        df = pd.DataFrame(
+            {
+                "name": ["Model1", "Model1"],
+                "brand": ["Brand1", "Brand1"],
+                "model": [None, ""],
+                "author": ["user1", "user2"],
+            }
+        )
+
+        grouped = aggregator._group_and_aggregate(df)
+
+        assert len(grouped) == 1
+        assert grouped.iloc[0]["name"] == "Model1"
