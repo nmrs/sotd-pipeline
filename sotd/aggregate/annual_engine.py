@@ -1486,7 +1486,7 @@ class AnnualAggregationEngine:
 
         return {
             "year": self.year,
-            "aggregated_at": datetime.utcnow().replace(tzinfo=timezone.utc).isoformat(),
+            "aggregated_at": datetime.now(timezone.utc).isoformat(),
             "total_shaves": total_shaves,
             "unique_shavers": total_unique_shavers,
             "avg_shaves_per_user": avg_shaves_per_user,

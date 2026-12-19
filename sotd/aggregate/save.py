@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict
 
@@ -28,7 +28,7 @@ def save_user_analysis_data(
         "meta": {
             "month": month,
             "total_users": len(user_analyses),
-            "generated_at": datetime.utcnow().isoformat() + "Z",
+            "generated_at": datetime.now(timezone.utc).isoformat(),
         },
         "users": user_analyses,
     }
@@ -49,21 +49,10 @@ def save_product_usage_data(
     output_data = {
         "meta": {
             "month": month,
-            "generated_at": datetime.utcnow().isoformat() + "Z",
+            "generated_at": datetime.now(timezone.utc).isoformat(),
         },
         **product_analyses,  # razors, blades, brushes, soaps
     }
 
     # Use unified file I/O utilities for atomic write
     save_json_data(output_data, file_path, indent=2)
-
-
-def generate_metadata(records: list[dict[str, Any]], month: str) -> Dict[str, Any]:
-    """Generate metadata for aggregated data."""
-    # TODO: implement metadata generation
-    return {
-        "month": month,
-        "total_shaves": len(records),
-        "unique_shavers": 0,  # TODO: calculate
-        "avg_shaves_per_user": 0.0,  # TODO: calculate
-    }

@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Tests for metrics utility functions."""
 
+from datetime import datetime, timedelta
+
+import pytest
+
 from sotd.aggregate.utils.metrics import (
     add_rank_field,
     calculate_avg_shaves_per_user,
@@ -482,6 +486,14 @@ class TestMetadataCalculation:
         assert result["unique_razors"] == 2
         assert result["unique_blades"] == 2
         assert result["unique_brushes"] == 2
+
+    @pytest.mark.filterwarnings("error::DeprecationWarning")
+    def test_calculate_metadata_aggregated_at_is_tz_aware(self):
+        """aggregated_at is a tz-aware UTC timestamp (was deprecated utcnow())."""
+        result = calculate_metadata([{"author": "user1"}], "2025-01")
+        parsed = datetime.fromisoformat(result["aggregated_at"])
+        assert parsed.tzinfo is not None, "aggregated_at must carry a timezone"
+        assert parsed.utcoffset() == timedelta(0), "aggregated_at must be UTC"
 
 
 class TestUserMetrics:

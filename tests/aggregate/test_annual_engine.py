@@ -4,6 +4,7 @@ Tests for the annual aggregation engine.
 Tests the functionality for combining monthly aggregated data into annual summaries.
 """
 
+from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -463,6 +464,26 @@ class TestAnnualAggregationEngine:
         # All other months should be missing
         expected_missing = [f"2024-{month:02d}" for month in range(2, 13)]
         assert result["missing_months"] == expected_missing
+
+    @patch.object(AnnualAggregationEngine, "_load_enriched_records")
+    @pytest.mark.filterwarnings("error::DeprecationWarning")
+    def test_generate_metadata_aggregated_at_is_tz_aware(self, mock_load_enriched):
+        """aggregated_at is a tz-aware UTC timestamp (was deprecated utcnow())."""
+        engine = AnnualAggregationEngine("2024", Path("/data"))
+
+        monthly_data = {
+            "2024-01": {
+                "meta": {"total_shaves": 1, "unique_shavers": 1},
+                "data": {},
+            }
+        }
+        mock_load_enriched.return_value = [{"author": "user_1"}]
+
+        result = engine.generate_metadata(monthly_data)
+
+        parsed = datetime.fromisoformat(result["aggregated_at"])
+        assert parsed.tzinfo is not None, "aggregated_at must carry a timezone"
+        assert parsed.utcoffset() == timedelta(0), "aggregated_at must be UTC"
 
     @patch.object(AnnualAggregationEngine, "_load_enriched_records")
     def test_generate_metadata_multiple_months(self, mock_load_enriched):
