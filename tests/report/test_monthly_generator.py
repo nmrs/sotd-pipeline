@@ -1,5 +1,7 @@
 """Tests for the unified monthly report generator."""
 
+import warnings
+from datetime import datetime
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -541,6 +543,22 @@ class TestMonthlyReportGenerator:
         # Verify stats
         assert result["stats"]["total_tables"] == 2
         assert result["stats"]["tables_with_data"] == 2
+
+    def test_get_structured_data_generated_at_is_tz_aware_utc(self):
+        """generated_at is tz-aware UTC without deprecated utcnow."""
+        metadata = {"month": "2025-01", "total_shaves": 100}
+        data = {"razors": [{"rank": 1, "name": "Test Razor", "shaves": 10}]}
+
+        generator = MonthlyReportGenerator("hardware", metadata, data)
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", DeprecationWarning)
+            result = generator.get_structured_data()
+
+        stamp = result["metadata"]["generated_at"]
+        assert stamp.endswith("+00:00")
+        parsed = datetime.fromisoformat(stamp)
+        assert parsed.tzinfo is not None
 
     def test_get_structured_data_no_row_limits(self):
         """Test get_structured_data returns all rows (no limits)."""

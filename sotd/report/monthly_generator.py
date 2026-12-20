@@ -316,9 +316,7 @@ class MonthlyReportGenerator(BaseReportGenerator):
 
         # Add month and timestamp to metadata
         structured_metadata["month"] = self.metadata.get("month", "")
-        structured_metadata["generated_at"] = (
-            datetime.utcnow().replace(tzinfo=timezone.utc).isoformat()
-        )
+        structured_metadata["generated_at"] = datetime.now(timezone.utc).isoformat()
 
         # Calculate stats
         stats = {

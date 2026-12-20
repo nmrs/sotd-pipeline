@@ -312,9 +312,7 @@ class AnnualReportGenerator(BaseReportGenerator):
 
         # Add year and timestamp to metadata
         structured_metadata["year"] = self.year
-        structured_metadata["generated_at"] = (
-            datetime.utcnow().replace(tzinfo=timezone.utc).isoformat()
-        )
+        structured_metadata["generated_at"] = datetime.now(timezone.utc).isoformat()
 
         # Calculate stats
         stats = {

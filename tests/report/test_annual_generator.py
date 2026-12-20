@@ -2,6 +2,8 @@
 """Tests for the annual report generator."""
 
 import json
+import warnings
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -534,6 +536,22 @@ Welcome to your Annual SOTD Hardware Report for {{year}}
         # Verify stats
         assert result["stats"]["total_tables"] == 2
         assert result["stats"]["tables_with_data"] == 2
+
+    def test_get_structured_data_generated_at_is_tz_aware_utc(self):
+        """generated_at is tz-aware UTC without deprecated utcnow."""
+        metadata = {"year": "2024", "total_shaves": 1200}
+        data = {"razors": [{"rank": 1, "name": "Test Razor", "shaves": 200}]}
+
+        generator = AnnualReportGenerator("2024", "hardware", metadata, data)
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", DeprecationWarning)
+            result = generator.get_structured_data()
+
+        stamp = result["metadata"]["generated_at"]
+        assert stamp.endswith("+00:00")
+        parsed = datetime.fromisoformat(stamp)
+        assert parsed.tzinfo is not None
 
     def test_get_structured_data_no_row_limits(self):
         """Test get_structured_data returns all rows (no limits)."""
