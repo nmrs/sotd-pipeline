@@ -85,7 +85,7 @@ def save_enriched_data(
     enrichment_metadata = {
         "month": original_metadata.get("month", ""),
         "extracted_at": original_metadata.get("extracted_at", ""),
-        "enriched_at": datetime.utcnow().replace(tzinfo=timezone.utc).isoformat(),
+        "enriched_at": datetime.now(timezone.utc).isoformat(),
         "records_input": len(enriched_data),
         "record_count": len(enriched_data),
         "fields": ["razor", "blade", "soap", "brush"],

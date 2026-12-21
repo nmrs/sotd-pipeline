@@ -217,7 +217,7 @@ def _process_month(
     )
 
     # Write threads file
-    ts_iso = datetime.utcnow().replace(tzinfo=timezone.utc).isoformat()
+    ts_iso = datetime.now(timezone.utc).isoformat()
     threads_meta = {
         "month": f"{year:04d}-{month:02d}",
         "extracted_at": ts_iso,

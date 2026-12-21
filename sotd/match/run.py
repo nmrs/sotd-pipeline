@@ -560,7 +560,7 @@ def process_month(
         output_data = {
             "metadata": {
                 "month": month,
-                "matched_at": datetime.utcnow().replace(tzinfo=timezone.utc).isoformat(),
+                "matched_at": datetime.now(timezone.utc).isoformat(),
                 "record_count": len(records),
                 "performance": monitor.get_summary(),
                 "match_statistics": match_statistics,

@@ -1,7 +1,8 @@
 """Comprehensive tests for run.py module."""
 
 import argparse
-from datetime import date
+import warnings
+from datetime import date, datetime
 from unittest.mock import Mock, patch
 
 import pytest
@@ -187,6 +188,45 @@ def test_process_month_basic_flow(
 
     # Verify files were written (2 calls: threads + comments)
     assert mock_write.call_count == 2
+
+
+@patch("sotd.fetch.run.search_threads")
+@patch("sotd.fetch.run.load_month_file")
+@patch("sotd.fetch.run.write_month_file")
+@patch("sotd.fetch.reddit.fetch_top_level_comments_parallel")
+def test_process_month_extracted_at_is_tz_aware_utc(
+    mock_fetch_comments,
+    mock_write,
+    _mock_load,
+    mock_search,
+    mock_args,  # pylint: disable=redefined-outer-name
+    sample_threads,  # pylint: disable=redefined-outer-name
+    sample_comments,  # pylint: disable=redefined-outer-name
+):
+    """_process_month must stamp extracted_at as tz-aware UTC, not via deprecated utcnow().
+
+    The utcfromtimestamp() sites in the same function (survey #29(d)) are a
+    separate item and are tolerated here; only utcnow() warnings fail.
+    """
+    mock_search.return_value = sample_threads
+    comment_lists = [sample_comments[thread.id] for thread in sample_threads]
+    mock_fetch_comments.return_value = (comment_lists, {"test": "metrics"})
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", DeprecationWarning)
+        with patch("sotd.fetch.run.load_month_file", return_value=None):
+            result = _process_month(2025, 5, mock_args, reddit=Mock())
+
+    assert not [
+        w for w in caught if "utcnow" in str(w.message)
+    ], "_process_month still calls deprecated datetime.utcnow()"
+
+    assert result["threads"] == 3
+    assert mock_write.call_count == 2
+    threads_meta = mock_write.call_args_list[0].args[1]
+    extracted_at = threads_meta["extracted_at"]
+    assert extracted_at.endswith("+00:00")
+    assert datetime.fromisoformat(extracted_at).tzinfo is not None
 
 
 @patch("sotd.fetch.run.search_threads")

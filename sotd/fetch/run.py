@@ -180,7 +180,7 @@ def _process_month(
 
     # metadata + write
     missing = _calc_missing(year, month, threads)
-    ts_iso = datetime.utcnow().replace(tzinfo=timezone.utc).isoformat()
+    ts_iso = datetime.now(timezone.utc).isoformat()
 
     threads_meta = {
         "month": f"{year:04d}-{month:02d}",

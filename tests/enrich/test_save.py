@@ -2,6 +2,8 @@
 
 import json
 import tempfile
+import warnings
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -245,6 +247,39 @@ class TestSaveEnrichedData:
 
             assert output_path.exists()
             assert output_path.parent.exists()
+
+    def test_save_enriched_data_enriched_at_is_tz_aware_utc(self):
+        """enriched_at must be tz-aware UTC, not a deprecated utcnow() stamp."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            output_path = Path(temp_dir) / "enriched" / "2025-01.json"
+
+            enriched_data = [{"id": "1", "author": "user1", "body": "test"}]
+            original_metadata = {
+                "month": "2025-01",
+                "extracted_at": "2025-01-21T18:40:00Z",
+            }
+            enrichment_stats = {
+                "blade_enriched": 0,
+                "razor_enriched": 0,
+                "brush_enriched": 0,
+                "soap_enriched": 0,
+                "total_enriched": 0,
+            }
+
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always", DeprecationWarning)
+                save_enriched_data(output_path, enriched_data, original_metadata, enrichment_stats)
+
+            assert not [
+                w for w in caught if "utcnow" in str(w.message)
+            ], "save_enriched_data still calls deprecated datetime.utcnow()"
+
+            with output_path.open("r") as f:
+                saved_data = json.load(f)
+
+            enriched_at = saved_data["meta"]["enriched_at"]
+            assert enriched_at.endswith("+00:00")
+            assert datetime.fromisoformat(enriched_at).tzinfo is not None
 
 
 class TestCalculateEnrichmentStats:
