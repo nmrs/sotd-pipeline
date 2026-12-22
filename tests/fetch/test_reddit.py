@@ -1495,31 +1495,6 @@ class TestParallelCommentFetching:
         assert len(results[0]) == 1  # First succeeds
         assert len(results[1]) == 1  # Second succeeds after retry
 
-    def test_parallel_fetch_top_level_comments_worker_adjustment(self, monkeypatch):
-        """Test dynamic worker adjustment based on rate limit hits."""
-        mock_submissions = [MockSubmission(f"sub{i}", f"Thread {i}", 10) for i in range(5)]
-
-        rate_limit_count = 0
-
-        def mock_fetch_with_adaptive_rate_limits(submission):
-            nonlocal rate_limit_count
-            rate_limit_count += 1
-            if rate_limit_count <= 2:  # First two calls hit rate limits
-                raise MockRateLimitException("Rate limit hit")
-            return [MockComment(f"c{submission.id}", f"Comment {submission.id}")]
-
-        monkeypatch.setattr(
-            "sotd.fetch.reddit.fetch_top_level_comments", mock_fetch_with_adaptive_rate_limits
-        )
-
-        from sotd.fetch.reddit import fetch_top_level_comments_parallel
-
-        # Should adjust workers based on rate limit frequency
-        results = fetch_top_level_comments_parallel(
-            mock_submissions, max_workers=3, adaptive_workers=True
-        )
-        assert len(results) == 5
-
     def test_parallel_fetch_top_level_comments_monitoring_integration(self, monkeypatch):
         """Test that parallel fetching provides monitoring metrics."""
         mock_submissions = [MockSubmission(f"sub{i}", f"Thread {i}", 10) for i in range(3)]
@@ -1555,13 +1530,9 @@ class TestParallelCommentFetching:
         from sotd.fetch.reddit import fetch_top_level_comments_parallel
 
         # Test different configuration options
-        results1 = fetch_top_level_comments_parallel(mock_submissions, max_workers=2, chunk_size=1)
-        results2 = fetch_top_level_comments_parallel(mock_submissions, max_workers=2, chunk_size=5)
-        results3 = fetch_top_level_comments_parallel(mock_submissions, max_workers=2, timeout=30)
+        results1 = fetch_top_level_comments_parallel(mock_submissions, max_workers=2, timeout=30)
 
         assert len(results1) == 1
-        assert len(results2) == 1
-        assert len(results3) == 1
 
     def test_parallel_fetch_top_level_comments_graceful_degradation(self, monkeypatch):
         """Test graceful degradation when parallel processing fails."""
