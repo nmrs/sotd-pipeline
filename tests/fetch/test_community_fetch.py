@@ -320,8 +320,19 @@ class FakeReddit:
         return FakeSubreddit([])
 
 
+def freeze_floor(monkeypatch, floor="2026-01"):
+    """Pin the horizon floor so listing/search tests don't depend on the calendar.
+
+    The floor is computed from the current date (now minus 8 months), so a test
+    using a fixed 2026-08 month would stop exercising the listing once the
+    floor advances past it. Tests about the floor itself use explicit dates.
+    """
+    monkeypatch.setattr(community, "reddit_horizon_floor", lambda now=None: floor)
+
+
 class TestProcessMonth:
     def test_writes_month_file_with_in_pipeline_flags(self, tmp_path, monkeypatch):
+        freeze_floor(monkeypatch)
         write_threads_fixture(tmp_path, ["sotd1"])
         posts = [
             FakeSub("sotd1", "SOTD Thread", ts(2026, 8, 1)),
@@ -352,11 +363,14 @@ class TestProcessMonth:
             "strategies": ["new_listing"],
             "complete": True,
             "per_strategy": {"new_listing": 2},
+            # no backfill ran, so no archive walk ran either
+            "archive_walk_complete": {"arctic_shift": None, "pullpush": None},
         }
         flags = {p["id"]: p["in_pipeline"] for p in data["posts"]}
         assert flags == {"sotd1": True, "other1": False}
 
     def test_missing_threads_file_warns_and_omits_flag(self, tmp_path, monkeypatch, caplog):
+        freeze_floor(monkeypatch)
         posts = [FakeSub("solo", "Solo", ts(2026, 8, 3))]
         monkeypatch.setattr(community, "discover_month_posts", lambda s, y, m: (posts, True))
         monkeypatch.setattr(community, "fetch_all_comments", lambda s: [])
@@ -369,6 +383,7 @@ class TestProcessMonth:
         assert "in_pipeline" not in data["posts"][0]
 
     def test_incomplete_boundary_recorded(self, tmp_path, monkeypatch):
+        freeze_floor(monkeypatch)
         write_threads_fixture(tmp_path, [])
         monkeypatch.setattr(
             community,
@@ -385,6 +400,7 @@ class TestProcessMonth:
         assert meta["discovery"]["complete"] is False
 
     def test_empty_month_writes_no_file(self, tmp_path, monkeypatch):
+        freeze_floor(monkeypatch)
         write_threads_fixture(tmp_path, [])
         monkeypatch.setattr(community, "discover_month_posts", lambda s, y, m: ([], True))
         monkeypatch.setattr(community, "fetch_all_comments", lambda s: [])
@@ -393,6 +409,7 @@ class TestProcessMonth:
         assert not (tmp_path / "community" / "2026-08.json").exists()
 
     def test_rerun_without_force_merges(self, tmp_path, monkeypatch):
+        freeze_floor(monkeypatch)
         write_threads_fixture(tmp_path, [])
         monkeypatch.setattr(community, "fetch_all_comments", lambda s: [])
         monkeypatch.setattr(
@@ -539,15 +556,19 @@ class TestBackfillLadder:
         return SeedReddit()
 
     def test_arctic_containment_ends_ladder(self, monkeypatch, tmp_path, caplog):
+        freeze_floor(monkeypatch)
         write_threads_fixture(tmp_path, [])
         monkeypatch.setattr(community, "discover_via_search", lambda s, a, b: [])
         monkeypatch.setattr(
             community,
             "discover_via_arctic_shift",
-            lambda r, y, m: [
-                FakeSub("sotd1", "A", ts(2026, 8, 10)),
-                FakeSub("extra", "E", ts(2026, 8, 12)),
-            ],
+            lambda r, y, m: (
+                [
+                    FakeSub("sotd1", "A", ts(2026, 8, 10)),
+                    FakeSub("extra", "E", ts(2026, 8, 12)),
+                ],
+                True,
+            ),
         )
 
         def pullpush_must_not_run(r, y, m):
@@ -555,7 +576,7 @@ class TestBackfillLadder:
 
         monkeypatch.setattr(community, "discover_via_pullpush", pullpush_must_not_run)
         with caplog.at_level(logging.INFO):
-            posts, strategies, per_strategy, confident = community._backfill_posts(
+            posts, strategies, per_strategy, confident, walks = community._backfill_posts(
                 self._seed_reddit({"sotd1": FakeSub("sotd1", "S", ts(2026, 8, 5))}),
                 FakeSubreddit([]),
                 2026,
@@ -564,6 +585,7 @@ class TestBackfillLadder:
                 tmp_path,
             )
         assert confident is True
+        assert walks == {"arctic_shift": True, "pullpush": None}
         assert strategies == ["thread_seed", "arctic_shift"]
         assert per_strategy == {"thread_seed": 1, "timestamp_search": 0, "arctic_shift": 2}
         assert {s.id for s in posts} == {"sotd1", "extra"}
@@ -574,19 +596,23 @@ class TestBackfillLadder:
         )
 
     def test_pullpush_fallback_completes_containment(self, monkeypatch, tmp_path, caplog):
+        freeze_floor(monkeypatch)
         write_threads_fixture(tmp_path, [])
         monkeypatch.setattr(community, "discover_via_search", lambda s, a, b: [])
-        monkeypatch.setattr(community, "discover_via_arctic_shift", lambda r, y, m: [])
+        monkeypatch.setattr(community, "discover_via_arctic_shift", lambda r, y, m: ([], True))
         monkeypatch.setattr(
             community,
             "discover_via_pullpush",
-            lambda r, y, m: [
-                FakeSub("sotd1", "P1", ts(2026, 8, 3)),
-                FakeSub("sotd2", "P2", ts(2026, 8, 9)),
-            ],
+            lambda r, y, m: (
+                [
+                    FakeSub("sotd1", "P1", ts(2026, 8, 3)),
+                    FakeSub("sotd2", "P2", ts(2026, 8, 9)),
+                ],
+                True,
+            ),
         )
         with caplog.at_level(logging.INFO):
-            posts, strategies, per_strategy, confident = community._backfill_posts(
+            posts, strategies, per_strategy, confident, walks = community._backfill_posts(
                 self._seed_reddit(
                     {
                         "sotd1": FakeSub("sotd1", "S1", ts(2026, 8, 5)),
@@ -600,6 +626,7 @@ class TestBackfillLadder:
                 tmp_path,
             )
         assert confident is True
+        assert walks == {"arctic_shift": True, "pullpush": True}
         assert strategies == ["thread_seed", "pullpush"]
         assert "archive containment: 0 of 2 known SOTD threads present" in caplog.text
         assert "engaging pullpush fallback" in caplog.text
@@ -607,12 +634,13 @@ class TestBackfillLadder:
         assert {s.id for s in posts} == {"sotd1", "sotd2"}
 
     def test_ladder_exhausted_stays_incomplete(self, monkeypatch, tmp_path, caplog):
+        freeze_floor(monkeypatch)
         write_threads_fixture(tmp_path, [])
         monkeypatch.setattr(community, "discover_via_search", lambda s, a, b: [])
-        monkeypatch.setattr(community, "discover_via_arctic_shift", lambda r, y, m: [])
-        monkeypatch.setattr(community, "discover_via_pullpush", lambda r, y, m: [])
+        monkeypatch.setattr(community, "discover_via_arctic_shift", lambda r, y, m: ([], True))
+        monkeypatch.setattr(community, "discover_via_pullpush", lambda r, y, m: ([], True))
         with caplog.at_level(logging.INFO):
-            posts, strategies, per_strategy, confident = community._backfill_posts(
+            posts, strategies, per_strategy, confident, walks = community._backfill_posts(
                 self._seed_reddit({"sotd1": FakeSub("sotd1", "S", ts(2026, 8, 5))}),
                 FakeSubreddit([]),
                 2026,
@@ -621,6 +649,7 @@ class TestBackfillLadder:
                 tmp_path,
             )
         assert confident is False
+        assert walks == {"arctic_shift": True, "pullpush": True}
         assert "archive containment: 0 of 1 known SOTD threads present" in caplog.text
         assert "month incomplete" in caplog.text
         assert per_strategy == {
@@ -630,27 +659,96 @@ class TestBackfillLadder:
             "pullpush": 0,
         }
 
+    def test_failed_arctic_walk_blocks_confidence(self, monkeypatch, tmp_path, caplog):
+        # Containment passes on a truncated arctic result set, but the walk
+        # failed partway — the month is a partial view, not complete. The
+        # ladder must engage pullpush instead of stopping at arctic.
+        freeze_floor(monkeypatch)
+        write_threads_fixture(tmp_path, [])
+        monkeypatch.setattr(community, "discover_via_search", lambda s, a, b: [])
+        monkeypatch.setattr(
+            community,
+            "discover_via_arctic_shift",
+            lambda r, y, m: (
+                [
+                    FakeSub("sotd1", "A", ts(2026, 8, 10)),
+                    FakeSub("extra", "E", ts(2026, 8, 12)),
+                ],
+                False,  # page walk failed partway
+            ),
+        )
+        pullpush_calls = []
+
+        def pullpush_empty(r, y, m):
+            pullpush_calls.append((y, m))
+            return [], True
+
+        monkeypatch.setattr(community, "discover_via_pullpush", pullpush_empty)
+        with caplog.at_level(logging.INFO):
+            posts, strategies, per_strategy, confident, walks = community._backfill_posts(
+                self._seed_reddit({"sotd1": FakeSub("sotd1", "S", ts(2026, 8, 5))}),
+                FakeSubreddit([]),
+                2026,
+                8,
+                {"sotd1"},
+                tmp_path,
+            )
+        assert confident is False
+        assert walks == {"arctic_shift": False, "pullpush": True}
+        assert pullpush_calls == [(2026, 8)]
+        assert "arctic_shift walk incomplete" in caplog.text
+        assert {s.id for s in posts} == {"sotd1", "extra"}
+
+    def test_failed_pullpush_walk_blocks_confidence(self, monkeypatch, tmp_path, caplog):
+        # Arctic is clean but lacks the known thread; pullpush supplies it from
+        # a failed walk — containment passes on the union, but the union is
+        # still a partial view (a clean pullpush walk does not repair a
+        # truncated arctic set, and vice versa).
+        freeze_floor(monkeypatch)
+        write_threads_fixture(tmp_path, [])
+        monkeypatch.setattr(community, "discover_via_search", lambda s, a, b: [])
+        monkeypatch.setattr(community, "discover_via_arctic_shift", lambda r, y, m: ([], True))
+        monkeypatch.setattr(
+            community,
+            "discover_via_pullpush",
+            lambda r, y, m: ([FakeSub("sotd1", "P1", ts(2026, 8, 3))], False),
+        )
+        with caplog.at_level(logging.INFO):
+            _posts, _strategies, _per_strategy, confident, walks = community._backfill_posts(
+                self._seed_reddit({"sotd1": FakeSub("sotd1", "S", ts(2026, 8, 5))}),
+                FakeSubreddit([]),
+                2026,
+                8,
+                {"sotd1"},
+                tmp_path,
+            )
+        assert confident is False
+        assert walks == {"arctic_shift": True, "pullpush": False}
+
     def test_timestamp_search_skipped_before_floor(self, monkeypatch, tmp_path, caplog):
+        freeze_floor(monkeypatch)
+
         def search_must_not_run(s, a, b):
             raise AssertionError("timestamp search ran below the floor")
 
         monkeypatch.setattr(community, "discover_via_search", search_must_not_run)
-        monkeypatch.setattr(community, "discover_via_arctic_shift", lambda r, y, m: [])
-        monkeypatch.setattr(community, "discover_via_pullpush", lambda r, y, m: [])
+        monkeypatch.setattr(community, "discover_via_arctic_shift", lambda r, y, m: ([], True))
+        monkeypatch.setattr(community, "discover_via_pullpush", lambda r, y, m: ([], True))
         with caplog.at_level(logging.INFO):
-            _posts, _strategies, per_strategy, _confident = community._backfill_posts(
+            _posts, _strategies, per_strategy, _confident, _walks = community._backfill_posts(
                 self._seed_reddit({}), FakeSubreddit([]), 2025, 7, set(), tmp_path
             )
         assert "timestamp_search" not in per_strategy
         assert "timestamp_search: skipped" in caplog.text
 
     def test_timestamp_search_runs_from_floor(self, monkeypatch, tmp_path):
+        freeze_floor(monkeypatch)
         monkeypatch.setattr(
             community, "discover_via_search", lambda s, a, b: [FakeSub("srch", "S", ts(2026, 8, 6))]
         )
-        monkeypatch.setattr(community, "discover_via_arctic_shift", lambda r, y, m: [])
-        monkeypatch.setattr(community, "discover_via_pullpush", lambda r, y, m: [])
-        _posts, _strategies, per_strategy, _confident = community._backfill_posts(
+        monkeypatch.setattr(community, "discover_via_arctic_shift", lambda r, y, m: ([], True))
+        monkeypatch.setattr(community, "discover_via_pullpush", lambda r, y, m: ([], True))
+        _posts, _strategies, per_strategy, _confident, _walks = community._backfill_posts(
             self._seed_reddit({}), FakeSubreddit([]), 2026, 8, set(), tmp_path
         )
         assert per_strategy["timestamp_search"] == 1
@@ -693,6 +791,50 @@ class TestProcessMonthBackfill:
         assert set(meta["discovery"]["strategies"]) == {"thread_seed"}
         assert data["posts"][0]["in_pipeline"] is True
 
+    def test_failed_archive_walk_recorded_unknown_in_meta(self, tmp_path, monkeypatch):
+        # Arctic Shift page 1 is full and holds the known SOTD thread; page 2
+        # fails. Containment passes on the partial set, but the month must be
+        # recorded incomplete with the failed walk visible in the meta — a
+        # None page is "unknown", not "complete".
+        freeze_floor(monkeypatch)
+        write_threads_fixture(tmp_path, ["sotd1"])
+        monkeypatch.setattr(community, "discover_month_posts", lambda s, y, m: ([], False))
+        monkeypatch.setattr(community, "discover_via_search", lambda s, a, b: [])
+        pages = [
+            [{"id": f"a{i:02d}", "created_utc": ts(2026, 8, 20)} for i in range(99)]
+            + [{"id": "sotd1", "created_utc": ts(2026, 8, 20)}],
+            None,
+        ]
+        monkeypatch.setattr(community, "_arctic_shift_get", lambda url: pages.pop(0))
+        monkeypatch.setattr(community, "_pullpush_get", lambda url: [])
+        monkeypatch.setattr(community, "fetch_all_comments", lambda s: [])
+        monkeypatch.setattr(community.time, "sleep", lambda *_: None)
+
+        subs = [FakeSub(f"a{i:02d}", "T", ts(2026, 8, 20)) for i in range(99)]
+        subs.append(FakeSub("sotd1", "S", ts(2026, 8, 5)))
+        by_id = {s.id: s for s in subs}
+
+        class ArchiveReddit:
+            def info(self, *, fullnames):
+                for fn in fullnames:
+                    sub = by_id.get(fn.removeprefix("t3_"))
+                    if sub is not None:
+                        yield sub
+
+            def subreddit(self, _name):
+                return FakeSubreddit([])
+
+        result = community._process_month(2026, 8, FakeArgs(tmp_path), reddit=ArchiveReddit())
+        assert result["posts"] == 100 and result["complete"] is False
+        loaded = community.load_community_file(tmp_path / "community" / "2026-08.json")
+        assert loaded is not None
+        meta, _data = loaded
+        assert meta["discovery"]["complete"] is False
+        assert meta["discovery"]["archive_walk_complete"] == {
+            "arctic_shift": False,
+            "pullpush": True,
+        }
+
 
 class TestDepthCappedListing:
     """A .new() listing that ends without reaching the month boundary is not
@@ -701,6 +843,7 @@ class TestDepthCappedListing:
     IDs are the cross-check: any missing -> not complete -> backfill engages."""
 
     def test_listing_boundary_claim_contradicted_engages_backfill(self, tmp_path, monkeypatch):
+        freeze_floor(monkeypatch)
         # within the horizon, a claimed boundary missing known SOTD threads is
         # downgraded and backfill engages (defense against listing gaps)
         write_threads_fixture(tmp_path, ["sotd1", "sotd2"])
@@ -732,6 +875,7 @@ class TestDepthCappedListing:
         assert {p["id"] for p in data["posts"]} == {"sotd1", "sotd2"}
 
     def test_full_sotd_coverage_keeps_listing_verdict(self, tmp_path, monkeypatch):
+        freeze_floor(monkeypatch)
         # boundary claimed True and every known SOTD thread present: no downgrade,
         # no backfill (the 2026-01-style month that genuinely enumerated).
         (tmp_path / "threads").mkdir(exist_ok=True)
@@ -766,8 +910,9 @@ class TestPullpushSubmissionIds:
         ]
         monkeypatch.setattr(community, "_pullpush_get", lambda url: pages.pop(0))
         monkeypatch.setattr(community.time, "sleep", lambda *_: None)
-        ids = community.pullpush_submission_ids(2025, 1)
+        ids, complete = community.pullpush_submission_ids(2025, 1)
         assert ids == {f"a{i:02d}" for i in range(100)} | {"b1"}
+        assert complete is True
 
     def test_drops_ids_outside_month_window(self, monkeypatch):
         page = [
@@ -776,18 +921,35 @@ class TestPullpushSubmissionIds:
         ]
         monkeypatch.setattr(community, "_pullpush_get", lambda url: page)
         monkeypatch.setattr(community.time, "sleep", lambda *_: None)
-        assert community.pullpush_submission_ids(2025, 1) == {"in1"}
+        assert community.pullpush_submission_ids(2025, 1) == ({"in1"}, True)
 
-    def test_archive_failure_yields_empty(self, monkeypatch):
+    def test_archive_failure_yields_empty_and_incomplete(self, monkeypatch):
         monkeypatch.setattr(community, "_pullpush_get", lambda url: None)
-        assert community.pullpush_submission_ids(2025, 1) == set()
+        assert community.pullpush_submission_ids(2025, 1) == (set(), False)
+
+    def test_empty_page_is_complete(self, monkeypatch):
+        monkeypatch.setattr(community, "_pullpush_get", lambda url: [])
+        assert community.pullpush_submission_ids(2025, 1) == (set(), True)
 
     def test_repeating_page_stops_without_looping(self, monkeypatch):
         # archive serves the same full-size page twice: the loop guard must stop it
         page = [{"id": "same", "created_utc": ts(2025, 1, 10)} for _ in range(100)]
         monkeypatch.setattr(community, "_pullpush_get", lambda url: page)
         monkeypatch.setattr(community.time, "sleep", lambda *_: None)
-        assert community.pullpush_submission_ids(2025, 1) == {"same"}
+        assert community.pullpush_submission_ids(2025, 1) == ({"same"}, False)
+
+    def test_repeating_short_page_is_complete(self, monkeypatch):
+        # a repeated page under 100 rows means the archive exhausted the
+        # window (the boundary post echoing back), not a stalled walk
+        pages = [
+            [{"id": f"a{i:02d}", "created_utc": ts(2025, 1, 20)} for i in range(100)],
+            [{"id": "a00", "created_utc": ts(2025, 1, 20)}],
+        ]
+        monkeypatch.setattr(community, "_pullpush_get", lambda url: pages.pop(0))
+        monkeypatch.setattr(community.time, "sleep", lambda *_: None)
+        ids, complete = community.pullpush_submission_ids(2025, 1)
+        assert ids == {f"a{i:02d}" for i in range(100)}
+        assert complete is True
 
 
 class TestPullpushGet:
@@ -834,7 +996,9 @@ class TestPullpushGet:
 
 class TestDiscoverViaPullpush:
     def test_ids_become_fresh_submissions_dead_seed_skipped(self, monkeypatch):
-        monkeypatch.setattr(community, "pullpush_submission_ids", lambda y, m: {"good1", "dead"})
+        monkeypatch.setattr(
+            community, "pullpush_submission_ids", lambda y, m: ({"good1", "dead"}, True)
+        )
         good = FakeSub("good1", "Good", ts(2025, 1, 5))
 
         class FakeReddit:
@@ -842,8 +1006,9 @@ class TestDiscoverViaPullpush:
                 if "t3_good1" in fullnames:
                     yield good
 
-        posts = community.discover_via_pullpush(FakeReddit(), 2025, 1)
+        posts, complete = community.discover_via_pullpush(FakeReddit(), 2025, 1)
         assert [s.id for s in posts] == ["good1"]
+        assert complete is True
 
 
 class TestBulkIdResolution:
@@ -902,13 +1067,14 @@ class TestBulkIdResolution:
         assert "resolve chunk failed" in caplog.text
 
     def test_thread_seed_resolves_via_bulk_info(self, tmp_path, monkeypatch, caplog):
+        freeze_floor(monkeypatch)
         monkeypatch.setattr(community, "discover_via_search", lambda s, a, b: [])
-        monkeypatch.setattr(community, "discover_via_arctic_shift", lambda r, y, m: [])
-        monkeypatch.setattr(community, "discover_via_pullpush", lambda r, y, m: [])
+        monkeypatch.setattr(community, "discover_via_arctic_shift", lambda r, y, m: ([], True))
+        monkeypatch.setattr(community, "discover_via_pullpush", lambda r, y, m: ([], True))
         subs = [FakeSub("sotd1", "S", ts(2026, 8, 5))]
         reddit = self._bulk_reddit(subs)
         with caplog.at_level(logging.INFO):
-            posts, strategies, per_strategy, _ = community._backfill_posts(
+            posts, strategies, per_strategy, _, _walks = community._backfill_posts(
                 reddit, FakeSubreddit([]), 2026, 8, {"sotd1", "dead"}, tmp_path
             )
         assert {s.id for s in posts} == {"sotd1"}
@@ -921,6 +1087,7 @@ class TestProgressNarration:
     """Runtime narration: strategies log what they are doing at INFO."""
 
     def test_backfill_logs_ladder_and_containment(self, monkeypatch, tmp_path, caplog):
+        freeze_floor(monkeypatch)
         write_threads_fixture(tmp_path, [])
         monkeypatch.setattr(
             community,
@@ -930,10 +1097,13 @@ class TestProgressNarration:
         monkeypatch.setattr(
             community,
             "discover_via_arctic_shift",
-            lambda r, y, m: [
-                FakeSub("sotd1", "A", ts(2026, 8, 10)),
-                FakeSub("sotd2", "A2", ts(2026, 8, 11)),
-            ],
+            lambda r, y, m: (
+                [
+                    FakeSub("sotd1", "A", ts(2026, 8, 10)),
+                    FakeSub("sotd2", "A2", ts(2026, 8, 11)),
+                ],
+                True,
+            ),
         )
 
         def pullpush_must_not_run(r, y, m):
@@ -950,7 +1120,7 @@ class TestProgressNarration:
                 return FakeSubreddit([])
 
         with caplog.at_level(logging.INFO):
-            posts, strategies, per_strategy, confident = community._backfill_posts(
+            posts, strategies, per_strategy, confident, walks = community._backfill_posts(
                 SeedReddit(), FakeSubreddit([]), 2026, 8, {"sotd1", "sotd2"}, tmp_path
             )
         assert {s.id for s in posts} == {"sotd1", "sotd2", "srch"}
@@ -971,13 +1141,15 @@ class TestProgressNarration:
         monkeypatch.setattr(community, "_pullpush_get", lambda url: pages.pop(0))
         monkeypatch.setattr(community.time, "sleep", lambda *_: None)
         with caplog.at_level(logging.INFO):
-            ids = community.pullpush_submission_ids(2025, 1)
+            ids, complete = community.pullpush_submission_ids(2025, 1)
         assert len(ids) == 101
+        assert complete is True
         assert "pullpush: page 1: 100 ids (oldest 2025-01-20)" in caplog.text
         assert "pullpush: page 2: 1 ids (oldest 2025-01-10)" in caplog.text
         assert "pullpush: 101 archive ids across 2 pages" in caplog.text
 
     def test_process_month_narrates_without_verbose(self, tmp_path, monkeypatch, caplog):
+        freeze_floor(monkeypatch)
         write_threads_fixture(tmp_path, ["sotd1"])
         posts = [
             FakeSub("sotd1", "SOTD Thread", ts(2026, 8, 1)),
@@ -1017,8 +1189,9 @@ class TestArcticShiftSubmissionIds:
         ]
         monkeypatch.setattr(community, "_arctic_shift_get", lambda url: pages.pop(0))
         monkeypatch.setattr(community.time, "sleep", lambda *_: None)
-        ids = community.arctic_shift_submission_ids(2025, 1)
+        ids, complete = community.arctic_shift_submission_ids(2025, 1)
         assert ids == {f"a{i:02d}" for i in range(100)} | {"b1"}
+        assert complete is True
 
     def test_drops_ids_outside_month_window(self, monkeypatch):
         page = [
@@ -1027,17 +1200,17 @@ class TestArcticShiftSubmissionIds:
         ]
         monkeypatch.setattr(community, "_arctic_shift_get", lambda url: page)
         monkeypatch.setattr(community.time, "sleep", lambda *_: None)
-        assert community.arctic_shift_submission_ids(2025, 1) == {"in1"}
+        assert community.arctic_shift_submission_ids(2025, 1) == ({"in1"}, True)
 
-    def test_archive_failure_yields_empty(self, monkeypatch):
+    def test_archive_failure_yields_empty_and_incomplete(self, monkeypatch):
         monkeypatch.setattr(community, "_arctic_shift_get", lambda url: None)
-        assert community.arctic_shift_submission_ids(2025, 1) == set()
+        assert community.arctic_shift_submission_ids(2025, 1) == (set(), False)
 
     def test_repeating_page_stops_without_looping(self, monkeypatch):
         page = [{"id": "same", "created_utc": ts(2025, 1, 10)} for _ in range(100)]
         monkeypatch.setattr(community, "_arctic_shift_get", lambda url: page)
         monkeypatch.setattr(community.time, "sleep", lambda *_: None)
-        assert community.arctic_shift_submission_ids(2025, 1) == {"same"}
+        assert community.arctic_shift_submission_ids(2025, 1) == ({"same"}, False)
 
     def test_logs_page_progress_and_summary(self, monkeypatch, caplog):
         pages = [
@@ -1047,8 +1220,9 @@ class TestArcticShiftSubmissionIds:
         monkeypatch.setattr(community, "_arctic_shift_get", lambda url: pages.pop(0))
         monkeypatch.setattr(community.time, "sleep", lambda *_: None)
         with caplog.at_level(logging.INFO):
-            ids = community.arctic_shift_submission_ids(2025, 1)
+            ids, complete = community.arctic_shift_submission_ids(2025, 1)
         assert len(ids) == 101
+        assert complete is True
         assert "arctic_shift: page 1: 100 ids (oldest 2025-01-20)" in caplog.text
         assert "arctic_shift: page 2: 1 ids (oldest 2025-01-10)" in caplog.text
         assert "arctic_shift: 101 archive ids across 2 pages" in caplog.text
@@ -1069,8 +1243,9 @@ class TestArcticShiftSubmissionIds:
                 {"id": "dead", "created_utc": ts(2025, 1, 6)},
             ],
         )
-        posts = community.discover_via_arctic_shift(reddit, 2025, 1)
+        posts, complete = community.discover_via_arctic_shift(reddit, 2025, 1)
         assert [s.id for s in posts] == ["a1"]
+        assert complete is True
 
 
 class TestRedditHorizonSkip:
@@ -1111,11 +1286,76 @@ class TestRedditHorizonSkip:
         assert "listing skipped" in caplog.text
 
     def test_listing_walk_runs_within_horizon(self, tmp_path, monkeypatch):
+        freeze_floor(monkeypatch)
         write_threads_fixture(tmp_path, [])
         monkeypatch.setattr(community, "discover_month_posts", lambda s, y, m: ([], True))
         monkeypatch.setattr(community, "fetch_all_comments", lambda s: [])
         result = community._process_month(2026, 8, FakeArgs(tmp_path), reddit=FakeReddit())
         assert result["complete"] is True
+
+
+class TestRedditHorizonFloor:
+    """The floor is computed from the current date (now minus 8 months), not
+    hardcoded: the ~1000-item window advances with the calendar, and a fixed
+    month goes stale. 8 months reproduces the original 2026-01 floor set on
+    2026-09-07, when the window ended inside Dec 2025."""
+
+    def test_floor_reproduces_original_at_commit_date(self):
+        assert (
+            community.reddit_horizon_floor(datetime(2026, 9, 7, tzinfo=timezone.utc)) == "2026-01"
+        )
+
+    def test_floor_advances_with_the_calendar(self):
+        assert (
+            community.reddit_horizon_floor(datetime(2026, 12, 25, tzinfo=timezone.utc)) == "2026-04"
+        )
+        assert (
+            community.reddit_horizon_floor(datetime(2027, 3, 1, tzinfo=timezone.utc)) == "2026-07"
+        )
+
+    def test_floor_crosses_year_boundary(self):
+        assert (
+            community.reddit_horizon_floor(datetime(2026, 1, 15, tzinfo=timezone.utc)) == "2025-05"
+        )
+
+    def test_dead_zone_month_skips_listing_under_computed_floor(
+        self, tmp_path, monkeypatch, caplog
+    ):
+        # 2026-02 is below any floor computed after Oct 2026, so it must skip
+        # the /new listing even though the old hardcoded 2026-01 floor sent it
+        # down the listing path. Uses the real clock: the floor only advances,
+        # so this stays skipped for every future run date.
+        (tmp_path / "threads").mkdir(exist_ok=True)
+        (tmp_path / "threads" / "2026-02.json").write_text(
+            json.dumps({"meta": {"month": "2026-02"}, "data": [{"id": "sotd1"}]})
+        )
+
+        def walk_must_not_run(s, y, m):
+            raise AssertionError("listing walk ran for dead-zone month 2026-02")
+
+        monkeypatch.setattr(community, "discover_month_posts", walk_must_not_run)
+        monkeypatch.setattr(community, "_arctic_shift_get", lambda url: [])
+        monkeypatch.setattr(community, "_pullpush_get", lambda url: [])
+        monkeypatch.setattr(community, "fetch_all_comments", lambda s: [])
+
+        class SeedReddit:
+            def info(self, *, fullnames):
+                for fn in fullnames:
+                    yield FakeSub(fn.removeprefix("t3_"), "S", ts(2026, 2, 5))
+
+            def subreddit(self, _name):
+                return FakeSubreddit([])
+
+        with caplog.at_level(logging.INFO):
+            result = community._process_month(2026, 2, FakeArgs(tmp_path), reddit=SeedReddit())
+        assert result["complete"] is False
+        assert result["posts"] == 1
+        loaded = community.load_community_file(tmp_path / "community" / "2026-02.json")
+        assert loaded is not None
+        meta, _data = loaded
+        assert set(meta["discovery"]["strategies"]) == {"thread_seed"}
+        assert "new_listing" not in meta["discovery"]["per_strategy"]
+        assert "listing skipped" in caplog.text
 
 
 # --------------------------------------------------------------------------- #
@@ -1190,6 +1430,7 @@ class Test429CommentFetch:
         assert sleep_calls == []  # non-429 failures are not retried
 
     def test_month_marked_incomplete_on_fetch_failure(self, tmp_path, monkeypatch):
+        freeze_floor(monkeypatch)
         write_threads_fixture(tmp_path, [])
         posts = self._posts(2)
 
@@ -1209,6 +1450,7 @@ class Test429CommentFetch:
         assert meta["comment_fetch"] == {"complete": False, "failed_thread_ids": ["p1"]}
 
     def test_month_complete_when_all_trees_fetched(self, tmp_path, monkeypatch):
+        freeze_floor(monkeypatch)
         write_threads_fixture(tmp_path, [])
         posts = self._posts(2)
         monkeypatch.setattr(community, "discover_month_posts", lambda s, y, m: (posts, True))

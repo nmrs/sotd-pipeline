@@ -44,9 +44,30 @@ PAGINATION_CAP = 3000
 # Reddit's /new listing and its timestamp search cannot reach months older
 # than the ~1000-item window: as of 2026-09 the window ends inside Dec 2025
 # (verified live: 0 search hits for 2025-12; the listing walk died mid-month).
-# Months before this floor skip Reddit-side discovery entirely; bump the floor
-# as the horizon advances.
-REDDIT_HORIZON_FLOOR = "2026-01"
+# Months before the horizon floor skip Reddit-side discovery entirely. The
+# floor is computed from the current date, not hardcoded: the window advances
+# with time, so a fixed month goes stale — a 2026-01 floor set in Sep 2026
+# still sent Jan-Mar 2026 down the listing path in Dec 2026, burning ~2 min
+# and 10+ listing requests per month on a walk that can never confirm the
+# boundary (the commit that set the floor measured exactly that cost).
+# REDDIT_HORIZON_MONTHS is the window depth in months: Sep 2026 minus the
+# 2026-01 floor the window then supported is 8 months. A month at the floor
+# the window has just passed is still safe: the listing's boundary check and
+# the SOTD cross-check fall back to the archive ladder rather than recording
+# the month as complete.
+REDDIT_HORIZON_MONTHS = 8
+
+
+def reddit_horizon_floor(now: datetime | None = None) -> str:
+    """Oldest "YYYY-MM" month Reddit-side discovery can still reach.
+
+    The ~1000-item /new window advances with the calendar; the floor is the
+    current month minus REDDIT_HORIZON_MONTHS. ``now`` exists for tests.
+    """
+    now = now or datetime.now(timezone.utc)
+    total = now.year * 12 + (now.month - 1) - REDDIT_HORIZON_MONTHS
+    year, month0 = divmod(total, 12)
+    return f"{year:04d}-{month0 + 1:02d}"
 
 
 # --------------------------------------------------------------------------- #
@@ -308,44 +329,70 @@ def _arctic_shift_get(url: str) -> Optional[List]:
 
 def _page_archive_ids(
     *, url_for_page, get_page, start: int, end: int, source: str, sleep_s: float
-) -> Set[str]:
+) -> Tuple[Set[str], bool]:
     """Walk an archive's 100-row pages backward from the month end, collecting IDs.
 
     ``url_for_page(cursor)`` builds the request; ``get_page(url)`` returns the
     page's ``data`` array or None. Stops on the month boundary, a short page, a
     page already seen (stale archive), or a fetch failure.
+
+    Returns (ids, complete): ``complete`` is False when the walk stopped on a
+    failed page (``get_page`` returned None) or a repeated full page (the walk
+    cannot advance) — the IDs are then a partial view, not the month's full
+    set. It is True when the walk reached the month start, the archive
+    returned an empty page, or a short page exhausted the window.
     """
     ids: Set[str] = set()
     cursor = end
     page_no = 0
+    complete = False
     while True:
         page_no += 1
         data = get_page(url_for_page(cursor))
-        if not data:
+        if data is None:
+            logger.warning(
+                f"{source}: page {page_no} failed; archive ids are partial, not complete"
+            )
             break
+        if not data:
+            complete = True  # archive holds nothing in the window: exhausted
+            break
+        oldest = min(int(s["created_utc"]) for s in data)
         page_ids = {s["id"] for s in data if s.get("id") and start <= int(s["created_utc"]) < end}
         if page_ids <= ids:
-            break  # archive served a page we already have; stop instead of looping
+            # A short page means the archive exhausted the window (the repeat
+            # is the boundary post echoing back); a full repeated page means
+            # the walk cannot advance and the rest of the month is unknown.
+            # Reaching the month start is likewise a clean end.
+            complete = len(data) < 100 or oldest <= start
+            if not complete:
+                logger.warning(
+                    f"{source}: page {page_no} repeats ids already seen; "
+                    "archive ids are partial, not complete"
+                )
+            break
         ids |= page_ids
-        oldest = min(int(s["created_utc"]) for s in data)
         logger.info(
             f"{source}: page {page_no}: {len(data)} ids "
             f"(oldest {datetime.fromtimestamp(oldest, tz=timezone.utc):%Y-%m-%d})"
         )
         if oldest <= start or len(data) < 100:
+            complete = True
             break
         cursor = oldest
         time.sleep(sleep_s)
     logger.info(f"{source}: {len(ids)} archive ids across {page_no} pages")
-    return ids
+    return ids, complete
 
 
-def pullpush_submission_ids(year: int, month: int) -> Set[str]:
+def pullpush_submission_ids(year: int, month: int) -> Tuple[Set[str], bool]:
     """Submission IDs the PullPush archive holds for the month (IDs only).
 
     The archive is a *discovery* source: the caller converts each ID via
     ``reddit.submission(id=...)`` — not subject to the ~1000-item listing
     limit — and fetches comment trees fresh from Reddit.
+
+    Returns (ids, complete): see _page_archive_ids.
     """
     start = int(datetime(year, month, 1, tzinfo=timezone.utc).timestamp())
     end_dt = (
@@ -371,12 +418,14 @@ def pullpush_submission_ids(year: int, month: int) -> Set[str]:
     )
 
 
-def arctic_shift_submission_ids(year: int, month: int) -> Set[str]:
+def arctic_shift_submission_ids(year: int, month: int) -> Tuple[Set[str], bool]:
     """Submission IDs the Arctic Shift archive holds for the month (IDs only).
 
     Same discovery semantics as the PullPush strategy; Arctic Shift is the
     primary archive (no auth, generous rate limits, full 2025 coverage measured
     — e.g. 2025-12: 150 posts, 31/31 known SOTD ids, in 2 requests).
+
+    Returns (ids, complete): see _page_archive_ids.
     """
     start = int(datetime(year, month, 1, tzinfo=timezone.utc).timestamp())
     end_dt = (
@@ -416,16 +465,23 @@ def _resolve_archive_posts(reddit, ids: Set[str], year: int, month: int, source:
     return out
 
 
-def discover_via_pullpush(reddit, year: int, month: int) -> List:
-    """PullPush archive-discovered posts (IDs only; Reddit supplies content)."""
-    ids = pullpush_submission_ids(year, month)
-    return _resolve_archive_posts(reddit, ids, year, month, "pullpush")
+def discover_via_pullpush(reddit, year: int, month: int) -> Tuple[List, bool]:
+    """PullPush archive-discovered posts (IDs only; Reddit supplies content).
+
+    Returns (posts, walk_complete): ``walk_complete`` is False when the
+    archive page walk failed or stalled, so the posts are a partial view.
+    """
+    ids, complete = pullpush_submission_ids(year, month)
+    return _resolve_archive_posts(reddit, ids, year, month, "pullpush"), complete
 
 
-def discover_via_arctic_shift(reddit, year: int, month: int) -> List:
-    """Arctic Shift archive-discovered posts (IDs only; Reddit supplies content)."""
-    ids = arctic_shift_submission_ids(year, month)
-    return _resolve_archive_posts(reddit, ids, year, month, "arctic_shift")
+def discover_via_arctic_shift(reddit, year: int, month: int) -> Tuple[List, bool]:
+    """Arctic Shift archive-discovered posts (IDs only; Reddit supplies content).
+
+    Returns (posts, walk_complete): see discover_via_pullpush.
+    """
+    ids, complete = arctic_shift_submission_ids(year, month)
+    return _resolve_archive_posts(reddit, ids, year, month, "arctic_shift"), complete
 
 
 # --------------------------------------------------------------------------- #
@@ -459,15 +515,22 @@ def _backfill_posts(reddit, subreddit, year: int, month: int, sotd_ids, data_dir
 
     thread_seed resolves every known SOTD thread ID fresh from Reddit (full
     trees are fetched later; the pipeline's top-level-only comment store is
-    never reused), timestamp search runs only from TIMESTAMP_SEARCH_FLOOR
-    (Reddit's search returns nothing below the listing horizon), then the
-    archive ladder escalates: Arctic Shift first, PullPush only if the Arctic
-    Shift results do not already contain every known SOTD thread. Containment
-    — an archive result set holding every known SOTD thread — is treated as
-    month completeness; author-submission scanning was removed (it pulled in
-    other subreddits and never earned confidence).
+    never reused), timestamp search runs only for months at or above the
+    horizon floor (Reddit's search returns nothing below the listing
+    horizon), then the archive ladder escalates: Arctic Shift first, PullPush
+    only if the Arctic Shift results do not already contain every known SOTD
+    thread from a clean page walk — a dirty arctic walk engages pullpush even
+    when containment already passes. Containment
+    — an archive result set holding every known SOTD thread — plus a clean
+    walk from every archive that ran is treated as month completeness: a walk
+    that stopped on a failed or stalled page leaves the month incomplete even
+    when every known thread happens to be present, because the result set is
+    only a partial view of the month. Author-submission scanning was removed
+    (it pulled in other subreddits and never earned confidence).
     A strategy is listed only when it contributed at least one post.
-    Returns (posts, strategies_used, per_strategy_raw_counts, archive_confident).
+    Returns (posts, strategies_used, per_strategy_raw_counts, archive_confident,
+    archive_walks), where archive_walks maps each archive to whether its page
+    walk completed (None when that archive never ran).
     """
     month_str = f"{year:04d}-{month:02d}"
     start_dt = datetime(year, month, 1, tzinfo=timezone.utc)
@@ -491,7 +554,8 @@ def _backfill_posts(reddit, subreddit, year: int, month: int, sotd_ids, data_dir
         if found:
             strategies.append("thread_seed")
 
-    if month_str >= REDDIT_HORIZON_FLOOR:
+    floor = reddit_horizon_floor()
+    if month_str >= floor:
         search_posts = discover_via_search(subreddit, start_ts, end_ts)
         per_strategy["timestamp_search"] = len(search_posts)
         logger.info(f"{month_str}: timestamp_search: found {len(search_posts)} posts")
@@ -500,18 +564,19 @@ def _backfill_posts(reddit, subreddit, year: int, month: int, sotd_ids, data_dir
         for sub in search_posts:
             found.setdefault(sub.id, sub)
     else:
-        logger.info(
-            f"{month_str}: timestamp_search: skipped (month before {REDDIT_HORIZON_FLOOR} floor)"
-        )
+        logger.info(f"{month_str}: timestamp_search: skipped (month before {floor} floor)")
 
     def containment(status: str) -> bool:
         if not known:
             return False
         present = len(known & archive_result_ids)
         if present == len(known):
+            # Containment alone does not declare the month complete: the
+            # caller also requires every archive walk that ran to have ended
+            # cleanly (see archive_confident below).
             logger.info(
                 f"{month_str}: archive containment: all {len(known)} known SOTD threads "
-                f"present in archive results — month complete"
+                f"present in archive results"
             )
             return True
         logger.info(
@@ -522,32 +587,40 @@ def _backfill_posts(reddit, subreddit, year: int, month: int, sotd_ids, data_dir
 
     archive_result_ids: Set[str] = set()
     archive_confident = False
+    archive_walks = {"arctic_shift": False, "pullpush": None}
 
-    arctic_posts = discover_via_arctic_shift(reddit, year, month)
+    arctic_posts, arctic_complete = discover_via_arctic_shift(reddit, year, month)
+    archive_walks["arctic_shift"] = arctic_complete
     per_strategy["arctic_shift"] = len(arctic_posts)
     if arctic_posts:
         strategies.append("arctic_shift")
     for sub in arctic_posts:
         found.setdefault(sub.id, sub)
     archive_result_ids |= {s.id for s in arctic_posts}
-    if containment("engaging pullpush fallback"):
+    if containment("engaging pullpush fallback") and arctic_complete:
         archive_confident = True
     else:
-        pullpush_posts = discover_via_pullpush(reddit, year, month)
+        if not arctic_complete:
+            logger.info(f"{month_str}: arctic_shift walk incomplete; engaging pullpush fallback")
+        pullpush_posts, pullpush_complete = discover_via_pullpush(reddit, year, month)
+        archive_walks["pullpush"] = pullpush_complete
         per_strategy["pullpush"] = len(pullpush_posts)
         if pullpush_posts:
             strategies.append("pullpush")
         for sub in pullpush_posts:
             found.setdefault(sub.id, sub)
         archive_result_ids |= {s.id for s in pullpush_posts}
-        if containment("month incomplete"):
+        # Both walks must have ended cleanly: a clean pullpush walk does not
+        # repair a truncated arctic result set — the union can still be
+        # missing posts neither archive returned.
+        if containment("month incomplete") and arctic_complete and pullpush_complete:
             archive_confident = True
 
     logger.info(
         f"{month_str}: backfill discovery: {len(found)} unique posts via strategies: "
         f"{', '.join(strategies) if strategies else '(none)'}"
     )
-    return list(found.values()), strategies, per_strategy, archive_confident
+    return list(found.values()), strategies, per_strategy, archive_confident, archive_walks
 
 
 # --------------------------------------------------------------------------- #
@@ -570,7 +643,9 @@ def _process_month(year: int, month: int, args, *, reddit) -> dict:
     boundary_reached = False
     posts_new: List = []
     archive_confident = False
-    ran_listing = month_str >= REDDIT_HORIZON_FLOOR
+    archive_walks = {"arctic_shift": None, "pullpush": None}
+    floor = reddit_horizon_floor()
+    ran_listing = month_str >= floor
     if ran_listing:
         posts_new, boundary_reached = discover_month_posts(subreddit, year, month)
         # A listing that ENDED (rather than breaking at the boundary) is not proof
@@ -590,7 +665,7 @@ def _process_month(year: int, month: int, args, *, reddit) -> dict:
         per_strategy = {"new_listing": len(posts_new)}
     else:
         logger.info(
-            f"{month_str}: /new listing skipped (month older than {REDDIT_HORIZON_FLOOR}; "
+            f"{month_str}: /new listing skipped (month older than {floor}; "
             "Reddit's listing cannot reach it)"
         )
         strategies_used = []
@@ -601,8 +676,8 @@ def _process_month(year: int, month: int, args, *, reddit) -> dict:
                 f"{month_str}: listing could not confirm the month boundary; "
                 "engaging backfill discovery"
             )
-        backfill_posts, strategies, backfill_counts, archive_confident = _backfill_posts(
-            reddit, subreddit, year, month, sotd_ids, args.data_dir
+        backfill_posts, strategies, backfill_counts, archive_confident, archive_walks = (
+            _backfill_posts(reddit, subreddit, year, month, sotd_ids, args.data_dir)
         )
         by_id = {s.id: s for s in posts_new}
         for s in backfill_posts:
@@ -654,6 +729,10 @@ def _process_month(year: int, month: int, args, *, reddit) -> dict:
             "strategies": strategies_used,
             "complete": boundary_reached or archive_confident,
             "per_strategy": per_strategy,
+            # Per-archive page-walk outcome (None per archive when no walk ran):
+            # a failed or stalled walk is "unknown", never "complete" — see
+            # _backfill_posts. Absent a walk, both entries are None.
+            "archive_walk_complete": archive_walks,
         },
         "comment_fetch": comment_fetch,
     }
