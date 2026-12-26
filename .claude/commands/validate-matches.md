@@ -417,8 +417,8 @@ For **every** proposal of type "new_scent", you MUST verify the scent exists by 
 
 WHAT COUNTS AS CONFIRMATION:
 - Good sources: the artisan's own website or announcement (an archived copy is fine), or a retailer's product listing.
-- WSDB (wsdb.com) does NOT count. It is mostly user-submitted, so anyone can add an entry that was made up. Use it only as a lead to find a good source.
-- Never put a wsdb.com link in `source_url`, for a proposal or a verification. If WSDB is the only thing you find, treat the scent as unconfirmed.
+- WSDB, the Wet Shaving Database (wetshavingdatabase.com), does NOT count. It is mostly user-submitted, so anyone can add an entry that was made up. Use it only as a lead to find a good source.
+- Never put a wetshavingdatabase.com link in `source_url`, for a proposal or a verification. If WSDB is the only thing you find, treat the scent as unconfirmed.
 
 SEARCH ONCE PER SCENT:
 - Group your entries by brand + scent (ignoring case) and research each group once; reuse that result for every entry in the group.
