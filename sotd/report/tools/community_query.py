@@ -593,8 +593,8 @@ _AUTHOR_MARKERS = {None, "", "[deleted]", "[removed]"}
 # Reddit base36 ids cited with their t3_/t1_ prefix (the summary contract
 # requires the prefix, so verification matches prefixed citations). Lower
 # bound 2: any prefixed token is an id by contract.
-_ID_RE = re.compile(r"\b(?:t[13]_[a-z0-9]{2,8})\b")
-_BARE_ID_RE = re.compile(r"\b[a-z0-9]{5,8}\b")
+_ID_RE = re.compile(r"\b(?:t[13]_[a-z0-9]{2,})\b")
+_BARE_ID_RE = re.compile(r"\b[a-z0-9]{5,}\b")
 _CONTENT_MARKERS = ("[deleted]", "[removed]")
 
 

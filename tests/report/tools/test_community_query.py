@@ -1056,6 +1056,20 @@ class TestVerifyIds:
         assert "bare ids matched" in out
 
 
+class TestVerifyIdsLongIds:
+    """Newer Reddit comment ids are 13 characters; they must still be checked."""
+
+    def test_unknown_13_char_id_is_reported(self, data_dir, tmp_path, capsys):
+        f = tmp_path / "summary.md"
+        f.write_text("See t1_19su2zhge7hya for the milestone.", encoding="utf-8")
+        code, out, _ = run(
+            capsys, ["--data-dir", str(data_dir), "verify-ids", "--month", "2026-08", str(f)]
+        )
+        assert code == 0
+        assert "UNKNOWN (1)" in out
+        assert "t1_19su2zhge7hya" in out
+
+
 class TestResolve:
     """resolve: comment lookup by author/phrase/thread for the verify-ids fix loop."""
 
