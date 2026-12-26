@@ -91,6 +91,8 @@ Pass `MODEL` as the `model` parameter to the Agent tool for every field agent di
 
 **CRITICAL: Batching** — If a field has more than 40 entries, split into batches of 40 and dispatch one agent per batch. Each batch agent operates independently.
 
+**Soap only — keep duplicates together.** Before batching, group soap entries by lowercased `matched.brand` + `matched.scent` (fall back to `normalized` if either is missing), and keep each group in one batch so it is searched once. A batch may exceed 40 to avoid splitting a group.
+
 Construct each agent's prompt by concatenating:
 1. A **mode instruction** (prepended before everything else), if MODE is not `full`:
    - If MODE is `verify`: prepend `"MODE: verify-only\nYour job is ONLY to produce verifications. Do not generate any proposals.\nReturn an empty proposals array: \"proposals\": []\n\n"`
@@ -263,13 +265,15 @@ PROPOSAL TYPES:
 - "new_product": A genuinely new product (razor, blade, or brush) that should be added to the catalog. Include: field, brand, model, suggested_pattern, suggested_entry (with format/fiber/knot_size_mm as appropriate), evidence, source_url, research, confidence, comment_id.
 
 CRITICAL — REGEX PATTERN VALIDATION:
-Before including ANY proposed regex pattern, you MUST test it against the original text. Write a Python script to a temp file and run it:
+Before including ANY proposed regex pattern, you MUST test it against the original text. Run it in Python:
 
-  Write to /tmp/test_pattern.py:
-    import re
-    print(bool(re.search(r'YOUR_PATTERN', 'ORIGINAL_TEXT', re.IGNORECASE)))
+  python3 - <<'PY'
+  import re
+  print(bool(re.search(r'''YOUR_PATTERN''', '''ORIGINAL_TEXT''', re.IGNORECASE)))
+  PY
 
-  Then run: python3 /tmp/test_pattern.py
+Pass the script on stdin as above. Do not write it to a file: agents run in parallel and a shared
+file gets overwritten by another agent's test.
 
 Only include the pattern if it prints True. If it prints False, fix the pattern and re-test.
 
@@ -411,6 +415,11 @@ For **every** proposal of type "new_scent", you MUST verify the scent exists by 
 - If you can confirm the scent exists → propose with source_url
 - If you cannot confirm → set verdict to "needs_review" and do NOT propose a new_scent
 
+SEARCH ONCE PER SCENT:
+- Group your entries by brand + scent (ignoring case) and research each group once; reuse that result for every entry in the group.
+- Emit ONE proposal per group, with one `evidence` line per entry, each in the exact form `comment <id>: '<original text>'`. Set `comment_id` to the first entry's id.
+- The suggested_pattern must match every original in the group; test it against each one.
+
 SOAP-SPECIFIC KNOWLEDGE:
 - Common abbreviations: B&M or B+M = Barrister and Mann, NO = Noble Otter, DG = Declaration Grooming, SBS = Summer Break Soaps, HoM = House of Mammoth, A&E = Ariana & Evans, WK = Wholly Kaw, SV = Saponificio Varesino, CL = Chatillon Lux
 - "Set" or "EdP" or "splash" after a scent name is aftershave, not soap — but the scent match is still valid
@@ -421,7 +430,7 @@ VALIDATION APPROACH:
 - For brand-only matches: The scent name in matched.scent is usually correct text extraction, just not in catalog yet
 - For regex matches: Verify the scent captured by the pattern is the right one
 - Watch for: scent name misspellings, alternate names (e.g., "42" vs "The Answer"), version numbers
-- If the same brand+scent appears multiple times across entries, you only need to verify once — but still create a verification entry for each occurrence
+- Verification entries are still one per comment, even when several share a search result
 
 PROPOSAL PATTERNS:
 When proposing new patterns for scents, follow the existing catalog style:
