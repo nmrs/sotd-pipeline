@@ -168,6 +168,7 @@ The matching phase uses a **strategy pattern** with specialized matchers:
 - `brush_matching_strategies/` - Complex brush matching with brand-specific strategies
 - YAML-based product catalogs for normalization
 - Match resolution order: pre-validated matches in `data/correct_matches/*.yaml` are checked first, then catalogs; `data/intentionally_unmatched.yaml` marks strings that should stay unmatched
+- **Never touch `data/correct_matches/*.yaml` directly** (no hand edits, no scripted writes). To fix an unmatched or mismatched string, create a new regex pattern or modify an existing one in the catalog (`data/*.yaml`)
 
 ### Data Flow
 ```
