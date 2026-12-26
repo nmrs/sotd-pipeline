@@ -1,3 +1,4 @@
+import copy
 import logging
 from typing import Any, Dict, List
 
@@ -78,7 +79,11 @@ def normalize_fields(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Normalize fields (case, whitespace, etc.) in records."""
     normalized = []
     for record in records:
-        normalized_record = record.copy()
+        # Deep copy: a shallow copy shares the nested product/"matched"
+        # dicts, so stripping their values below mutated the caller's
+        # records in place. The input list must be left untouched (callers
+        # may reuse it, e.g. the annual engine's cached enriched records).
+        normalized_record = copy.deepcopy(record)
 
         # Normalize author field
         if "author" in normalized_record and normalized_record["author"] is not None:
