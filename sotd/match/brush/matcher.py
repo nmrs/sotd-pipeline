@@ -13,6 +13,7 @@ from sotd.match.types import MatchResult
 from sotd.utils.data_dir import get_default_correct_matches_path
 from sotd.utils.yaml_loader import UniqueKeyLoader, load_yaml_with_nfc
 
+from .catalog_fiber import apply_default_fiber
 from .config import BrushScoringConfig
 from .handle_matcher import HandleMatcher
 from .knot_matcher import KnotMatcher
@@ -882,6 +883,21 @@ class BrushMatcher:
         return None
 
     def match(
+        self,
+        value: str,
+        original: Optional[str] = None,
+        bypass_correct_matches: Optional[bool] = None,
+    ) -> Optional[MatchResult]:
+        """Match a brush string and record the catalog default fiber on the result.
+
+        See ``_match_strategies`` for the arguments.
+        """
+        result = self._match_strategies(value, original, bypass_correct_matches)
+        if result and result.matched:
+            apply_default_fiber(result.matched, self._catalogs["brushes"], self._catalogs["knots"])
+        return result
+
+    def _match_strategies(
         self,
         value: str,
         original: Optional[str] = None,

@@ -2,6 +2,7 @@ from typing import Any, Dict, List
 
 import pandas as pd
 
+from ...utils.brush_fiber import effective_fiber
 from ..base_aggregator import BaseAggregator
 
 
@@ -33,23 +34,7 @@ class FiberAggregator(BaseAggregator):
             if not brush:
                 continue
 
-            matched = brush.get("matched")
-            enriched = brush.get("enriched")
-
-            # Ensure matched and enriched are dicts
-            matched = matched if isinstance(matched, dict) else {}
-            enriched = enriched if isinstance(enriched, dict) else {}
-
-            # Get fiber from matched.knot.fiber
-            knot = matched.get("knot", {})
-            if isinstance(knot, dict):
-                fiber = knot.get("fiber")
-            else:
-                fiber = None
-
-            # Fallback to enriched data if available
-            if not fiber and enriched:
-                fiber = enriched.get("fiber")
+            fiber = effective_fiber(brush)
 
             # Skip if no fiber data
             if not fiber:
