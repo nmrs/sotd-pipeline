@@ -415,6 +415,11 @@ For **every** proposal of type "new_scent", you MUST verify the scent exists by 
 - If you can confirm the scent exists → propose with source_url
 - If you cannot confirm → set verdict to "needs_review" and do NOT propose a new_scent
 
+WHAT COUNTS AS CONFIRMATION:
+- Good sources: the artisan's own website or announcement (an archived copy is fine), or a retailer's product listing.
+- WSDB (wsdb.com) does NOT count. It is mostly user-submitted, so anyone can add an entry that was made up. Use it only as a lead to find a good source.
+- Never put a wsdb.com link in `source_url`, for a proposal or a verification. If WSDB is the only thing you find, treat the scent as unconfirmed.
+
 SEARCH ONCE PER SCENT:
 - Group your entries by brand + scent (ignoring case) and research each group once; reuse that result for every entry in the group.
 - Emit ONE proposal per group, with one `evidence` line per entry, each in the exact form `comment <id>: '<original text>'`. Set `comment_id` to the first entry's id.
