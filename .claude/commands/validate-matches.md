@@ -416,9 +416,9 @@ For **every** proposal of type "new_scent", you MUST verify the scent exists by 
 - If you cannot confirm → set verdict to "needs_review" and do NOT propose a new_scent
 
 WHAT COUNTS AS CONFIRMATION:
-- Good sources: the artisan's own website or announcement (an archived copy is fine), or a retailer's product listing.
-- WSDB, the Wet Shaving Database (wetshavingdatabase.com), does NOT count. It is mostly user-submitted, so anyone can add an entry that was made up. Use it only as a lead to find a good source.
-- Never put a wetshavingdatabase.com link in `source_url`, for a proposal or a verification. If WSDB is the only thing you find, treat the scent as unconfirmed.
+- Tier 1: the artisan's own website or announcement (an archived copy is fine), or a retailer's product listing. Always look for one of these first.
+- Tier 2: WSDB, the Wet Shaving Database (wetshavingdatabase.com). It is mostly user-submitted, so anyone can add an entry that was made up. Use it only when no tier 1 source can be found.
+- A scent confirmed only by WSDB is still proposed: put the WSDB link in `source_url`, start `research` with "WSDB only:", and set confidence no higher than 0.6.
 
 SEARCH ONCE PER SCENT:
 - Group your entries by brand + scent (ignoring case) and research each group once; reuse that result for every entry in the group.
