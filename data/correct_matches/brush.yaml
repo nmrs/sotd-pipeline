@@ -42,7 +42,9 @@ Alpha:
   - alpha bully boy oumo g5
   - alpha classic red
   - alpha classic royal blue
+  - alpha el gordo
   - alpha g synth 28mm in aluminium handle
+  - alpha outlaw bronze
   - alpha shave big red 30mm
   - alpha shave big red synthetic
   - alpha shaving "big red"
@@ -51,6 +53,7 @@ Alpha:
   - alpha shaving big red synthetic
   - alpha shaving works - classic g4 synthetic
   - alpha shaving works classic
+  - alpha shaving works classic g4 synthetic (28 mm)
   - alpha shaving works classic jade
   - alpha shaving works outlaw 28mm g5
   - alpha t-400 26mm g-4 synthetic
@@ -205,6 +208,7 @@ AP Shave Co:
   - a.p. shave co. - black butterscotch w/ 22mm gelousy shd euro bulb (a3)
   - ap shave co - ap400b - 20mm - gelousy badger complete brush
   - ap shave co - gelousy - 28mm
+  - ap shave co ap 400 22mm gelousy shd fan badger
   - ap shave co ap400 gelousy fan 2 band
   - ap shave co ap400 gelousy fan 2 band badger
   - ap shave co xl brass with 28mm gelousy shd fan
@@ -437,6 +441,7 @@ Aurora Grooming:
   - aurora grooming co - lg 2024 blurple 24mm synthetic
   - aurora grooming lather games 2024
   - aurora grooming lg 2024 - blurple 24mm synthetic
+  - aurora grooming lg 2024 blurple 24mm synth
   - aurora grooming lg 2024 blurple 24mm synthetic
   - aurora grooming lg 2024 synthetic
   - aurora grooming lg 2024 synthetic ('lux chypre green' handle)
@@ -550,6 +555,8 @@ Body Shop:
   - the body shop brush
 Boti:
   Badger:
+  - boti 30mm badger
+  - boti 30mm botis badger
   - boti leader silvertip
   - boti silvertip 27 mm badger
   Boar:
@@ -677,6 +684,8 @@ Century:
   - century no.3 vintage boar
   Pure Bristle:
   - century pure bristle 18mm
+  Unspecified:
+  - century century 752
 Certifyd:
   Boar:
   - certifyd nos 20mm(?) boar
@@ -694,6 +703,7 @@ Chisel & Hound:
   - chisel & hound - abominable chalice
   - chisel & hound - black eggonite
   - chisel & hound - cherry
+  - chisel & hound - islander 26mm
   - chisel & hound - old gold
   - chisel & hound - pterocarpus
   - chisel & hound - pterocarpus custom
@@ -707,6 +717,7 @@ Chisel & Hound:
   - chisel & hound hive 28mm hmw fan badger
   - chisel & hound honey hive drip 26mm 2 band bulb badger
   - chisel & hound islander
+  - chisel & hound silver bells fanchurian badger
   - chisel & hound tdr 8 badger
   - chisel & hound tdr badger
   - chisel & hound tropical hive 26mm hmw badger
@@ -781,6 +792,7 @@ Chisel & Hound:
   - chisel & hound - ivory mortar w/ mother lode
   - chisel & hound - ivory mortar w/ mother lode knot
   - chisel & hound - rose - synthetic
+  - chisel & hound - rosé - 26mm synthetic
   - chisel & hound 26mm timberwolf
   - chisel & hound 28mm motherlode
   - chisel & hound ivory mortar 30mm mother lode
@@ -978,6 +990,7 @@ Chisel & Hound:
   - chisel & hound "bulldog" w/ v26 fanchurian 26mm
   - chisel & hound - fanchurian v26 cocobolo perfection (5246rc) 26mm
   - chisel & hound commodore 26mm v26 fanchurian badger knot
+  - chisel & hound fudao faded 26mm v26 fanchurian
   - chisel & hound perfect pint 26mm v26 badger
   - chisel & hound raven 26mm v26 fanchurian
   - chisel & hound stalwart fanchurian v26
@@ -1080,6 +1093,7 @@ Chisel & Hound:
   - chisel & hound - admiral - v31 fanchurian
   - chisel & hound - carob (6092cc) - 26mm v31 fanchurian
   - chisel & hound - fellowes v31 fanchurian badger
+  - chisel & hound admiral v31 fanchurian
   - chisel & hound admiral v31 fanchurian badger
   - chisel & hound arctic pearl v31 fanchurian badger
   - chisel & hound fellowes v31 fanchurian badger
@@ -1091,6 +1105,8 @@ Chisel & Hound:
   - chisel and hound - amboyna pearl v31 fanchurian
   - chisel and hound - amboyna pearl v31 fanchurian 26mm
   - chisel and hound firepit handle w/ v31
+  v32:
+  - chisel & hound 6331sc jingle all the way v32 fanchurian badger
   v5:
   - that darn rob (chisel & hound) verdant v5 fanchurian badger
   - that darn rob 1801 verdant 26mm shd fanchurian v5
@@ -1613,6 +1629,7 @@ DS Cosmetics:
   - ds cosmetics - gypsophila - 26mm faux horse synthetic
   - ds cosmetics - synthetic
   - ds cosmetics blue galaxy g7
+  - ds cosmetics synthetic
   - ds cosmetics synthetic ("red queen" or something like that)
   - dsc jade tuxedo 26mm
   - dscosmetic 26mm "paulhfilms" tuxedo synthetic
@@ -1631,6 +1648,7 @@ Dubl Duck:
   M3:
   - dubl duck - m3 - reknotted boar
   - dubl duck m3
+  - dubl duck m3 - 24mm boar
   - dubl duck m3 - boar
   - dubl duck m3 boar
 Economy Supply Co.:
@@ -1725,6 +1743,7 @@ Ever-Ready:
   Badger:
   - ever ready grandfathers black/butterscotch badger
   Boar:
+  - ever-ready 100t vintage boar
   - ever-ready 150 vintage boar
   - ever-ready h40 vintage boar
   - ever-ready no. 150 vintage baor
@@ -1784,6 +1803,7 @@ Frank Shaving:
   - frank shaving green handle mini
   - frank shaving two face green mini
   - frank shaving two face mini
+  - rad dinosaur creations lisa frank
   Boar:
   - frank shaving 20mm boar
   - frank shaving small boar
@@ -1864,6 +1884,7 @@ Goodfellas Smile:
   Synthetic:
   - goodfellas smile
   - goodfellas smile synthetic shaving brush (red evil)
+  - goodfellas' smile red evil synthetic
   - the goodfellas' smile - red devil synthetic - 26mm
   - the goodfellas' smile - red devil synthetic 26mm
   The Deep:
@@ -1879,6 +1900,7 @@ Grizzly Bay:
   Badger:
   - 30mm @grizzly_bay
   - 30mm chubby - grizzly bay
+  - grizzly bay
   - grizzly bay "incantation" badger
   - grizzly bay - neptune hmw badger
   - grizzly bay - onyx hormigo barbear | 26mm shd hook gel fan
@@ -1899,6 +1921,7 @@ Grizzly Bay:
   - grizzly bay neptune hmw badger knot
   - grizzly bay neptune hmw knot
   - grizzly bay neptune with hmw knot
+  - grizzly bay with badger knot
   - grizzy bay 26mm fanchurian
   - tuxedo ursus - grizzly bay
   Synthetic:
@@ -2089,6 +2112,7 @@ Kent:
   - kent vs70
 KIKC:
   Synthetic:
+  - kikc synthetic
   - kikc synthetic brush
 Knothead Brushworks:
   Synthetic:
@@ -2213,6 +2237,7 @@ Maggard:
   - maggards 28mm badger shd fan
   - maggards 28mm shd fan
   - maggards badger 28mm shd fan
+  - maggards purple 2 band badger
   - maggards purple 2 band badger with fine resin handle
   - maggards silvertip 26mm
   - olivewood maggard shd badger
@@ -2243,6 +2268,7 @@ Maggard:
   - maggard 22mm tuxedo syn
   - maggard 24 mm synthetic
   - maggard 24mm
+  - maggard 24mm black resin
   - maggard 24mm blue swirl synthetic
   - maggard 24mm marble handle synthetic
   - maggard 24mm marble handle synthetic handle
@@ -2277,6 +2303,7 @@ Maggard:
   - maggard razors 22mm black handle black and white synthetic shaving brush
   - maggard razors 22mm black handle synthetic
   - maggard razors 24mm synthetic
+  - maggard razors black & white
   - maggard razors black resin handle timberwolf synthetic travel shaving brush
   - maggard razors blue swirl 24mm timberwolf synthetic
   - maggard razors blue swirl timberwolf synthetic
@@ -2396,6 +2423,7 @@ Mühle:
   - mühle silvertip badger with fine resin handle
   Neo:
   - muhle neo
+  - mühle neo synthetic
   Purist:
   - muhle purist large silvertip in russian birch
   - muhle purist silvertip
@@ -2458,11 +2486,13 @@ NOM:
   Marten Synthetic:
   - nom marten 21cr 21mm synthetic
   - nom marten 21mm synthetic
+  - nom marten 21mm synthetic cream handle
 Nom:
   Boar:
   - nom, super market boar
   Synthetic:
   - nom black fibre
+  - nom synthetic
 Oliworks:
   Synthetic:
   - oliworks
@@ -2547,6 +2577,7 @@ Omega:
   - omega 13109 23 mm pure badger knot
   - omega 13109 23-24 mm pure badger knot
   - omega 13109 23-24mm pure badger knot
+  - omega 13109 23-34 mm pure badger knot
   - omega 13109 23mm pure badger
   - omega 13109 23mm pure badger knot
   - omega 13109 24mm pure badger
@@ -2602,6 +2633,7 @@ Omega:
   - omega hi-brush 46206, 25mm synth
   - omega hi-brush, 0146206, 25mm synth
   - omega hi-brush, 146206, 25mm synth
+  - omega hi-brush, 25mm synth, 46206
   - omega hi-brush, 46206, 25mm synth
   - omega hi-brush,46206, 25mm synth
   - 'omega hi-brush: 146206, 25mm synth'
@@ -2637,6 +2669,7 @@ Omega:
   B6206:
   - omega b6206
   Badger:
+  - omega 23-24mm pure badger knot
   - omega 23mm pure badger
   - omega 23mm pure badger knot
   - omega 24 mm badger
@@ -2691,6 +2724,7 @@ Omega:
   EVO Sythetic:
   - omega evo
   GT Series:
+  - omega elite - gt series
   - omega gt series (gulf racing livery) 29mm synth
   Hi-Brush Synthetic:
   - omega 343178 synthetic $crystalball
@@ -2879,6 +2913,7 @@ Oumo:
   - oumo glaze 轻盈 destiny
   - oumo o4 venus shd badger brush 26mm
   - oumo passion warhammer 29mm 5th anniversary fan
+  - oumo unsullied
   - oumo unsullied badger
   - oumo venus red handle w/ 25mm shd 5th anniversary gel tip badger fan knot
   - oumo venus shd 28mm
@@ -2973,6 +3008,7 @@ PAA:
   - paa aerolite amber synthetic brush
   - paa peregrino
   - paa phantom aerolite
+  - phoenix artisan accoutrements amber aerolite
   - phoenix artisan accoutrements cyclotrode x 24mm perihelion hybrid synth
   - synthetic paa astraeus
 Paladin:
@@ -3132,9 +3168,11 @@ Rad Dinosaur Creations:
   - rad dinosaur creations - tidal 24mm badger
   - rad dinosaur creations - tidal 25mm badger
   - rad dinosaur creations dinodank 28mm v8 badger
+  - rad dinosaur creations indian rosewood with hmw badger
   Black Boarty:
   - rad dinosaur creations - x-626 - 28mm black boarty
   Boar:
+  - rad dinosaur creations - stone horizon 26mm boar
   - rad dinosaur creations - wenge & wire 26mm boar
   - rad dinosaur creations cavern dream boar
   - rad dinosaur creations cavern dream board
@@ -3151,6 +3189,8 @@ Rad Dinosaur Creations:
   - rad dinosaur creations - lowrider - 26mm rdc dinoboar
   - rad dinosaur creations - merlin dinoboar
   - rad dinosaur creations - purpadelic hypnite with 26mm dinoboar
+  - rad dinosaur creations - purpadelic hypnite with dinoboar
+  - rad dinosaur creations - purpadelic hypnite with dinoboar 26mm boar
   - rad dinosaur creations - wenge & wire dinoboar
   - rad dinosaur creations - wenge & wire w/ dinoboar
   - rad dinosaur creations cavern dream dino-boar
@@ -3171,6 +3211,7 @@ Rad Dinosaur Creations:
   - rad dinosaur creations - blue steel jeffaux - 26mm high mountain rex tester2
   - rad dinosaur creations - fordite - high mountain rex
   - rad dinosaur creations - leo - 26mm high mountain rex silvertip badger fan knot
+  - rad dinosaur creations - pastime (2025 lg prize) with high mountain rex 26mm badger
   - rad dinosaur creations - pastime with high mountain rex 26mm badger
   - rad dinosaur creations - pastime with high mountain rex 26mm badger $hybrid
   - rad dinosaur creations - pastime with high mountain rex 26mm badger $hybrid $madeuptag
@@ -3179,6 +3220,8 @@ Rad Dinosaur Creations:
   - rad dinosaur creations - winter fallout - 26mm rad dino high mountain rex
   - rad dinosaur creations bleu egg w/ 26mm high mountain rex
   - rad dinosaur creations high mountain rex
+  - rad dinosaur creations kodak - high mountain rex
+  - rad dinosaur creations velvet ember w/26mm high mountain rex
   - rad dinosaur creations x summer break soaps - courage - handle w/ rad dinosaur
     creations - high mountain rex - 26mm three-band badger knot
   - rad dinosaur creations x summer break soaps - courage - resin handle w/ rad dinosaur
@@ -3263,6 +3306,7 @@ Rad Dinosaur Creations:
   - rad dinosaur creations - jazz
   - rad dinosaur creations - purpadelic hypnite
   - rad dinosaur creations - testing things - 26mm tester knot
+  - rad dinosaur creations duncan's toy chest
   - rad dinosaur creations glacial grove
   - rad dinosaur creations jazz
   - rad dinosaur creations oxidation 26mm motherlode
@@ -3296,6 +3340,7 @@ RazoRock:
   - razorock - 400 24mm synthetic
   - razorock - 400 plissoft
   - razorock - f400
+  - razorock - f400 plissoft 34mm
   - razorock 400
   - razorock 400 - 24 mm noir plissoft synthetic - 7/10
   - razorock 400 - 24mm noir plissoft synthetic
@@ -3351,6 +3396,7 @@ RazoRock:
   - razorock 24mm barrel synthetic
   - razorock 24mm plissof
   - razorock 24mm plissoft
+  - razorock 24mm synthetic barrel
   - razorock 24mm synthetic barrel handle
   - razorock barber synthetic
   - razorock barber synthetic 24mm
@@ -3438,6 +3484,8 @@ Rubberset:
   - rubberset 49.5 - original boar 24mm
   Travel Brush:
   - rubberset - travel brush
+  Unspecified:
+  - rubberset model 502
 Rudy Vey:
   Badger:
   - rudy vey amboyna burl/24mm white manchurian knot
@@ -3499,6 +3547,7 @@ Semogue:
   - semogue 1460 boar
   '1470':
   - semogue 1470
+  - semogue 1470 bleached boar
   - semogue 1470 boar
   '1800':
   - semogue - 1800 boar
@@ -3547,6 +3596,7 @@ Semogue:
   - semogue 830 boar knot
   - semogue 830 premium boar bristle
   Boar:
+  - semogue
   - semogue - barbear classico cerda boar 22mm
   - semogue boar brush
   - semogue spanish shavers le boar 24mm
@@ -3632,6 +3682,7 @@ Semogue:
   - semogue - soc - boar
   - semogue - soc 24mm c2 boar
   - semogue - soc boar
+  - semogue oc boar
   - semogue owner club cherry wood
   - semogue owner's club
   - semogue owner's club "taj" 24mm boar
@@ -3750,6 +3801,8 @@ Shavemac:
   Badger:
   - shavemac - 2-band silvertip 26mm w jade handle
   - shavemac 23mm 2-band silvertip
+  Synthetic:
+  - shavemac - 173 - black peacock 24mm synthetic
 Shore Shave:
   Boar:
   - shore shave - player custom with 24mm blond boar
@@ -3841,7 +3894,9 @@ Simpson:
   - simpson duke 2 "classic" best badger
   Duke 3:
   - simpson - duke 3 manchurian badger
+  - simpson duke 3
   - simpson duke 3 best badger
+  - simpson duke d3
   - simpsons duke 3 in best
   Emperor E1:
   - simpsons emperor 1
@@ -3893,6 +3948,7 @@ Simpson:
   - simpson trafalgar t2 24mm synthetic
   - simpson trafalgar t2 synthetic
   - simpson trafalger t2 faux ivory handle w/ 24mm x 44mm sovereign synthetic knot
+  - simpson's trafalgar t2 synthetic
   - simpsons - sovereign t2 synthetic (england - 1)
   - simpsons - trafalgar t2 24mm synthetic
   - simpsons trafalgar t2
@@ -3909,6 +3965,7 @@ Simpson:
   - simpson - trafalgar t3 synthetic
   - simpson t3
   - simpson t3 26mm
+  - simpson t3 26mm synthetic
   - simpson t3 28mm
   - simpson trafalgar 3
   - simpson trafalgar t3
@@ -3961,6 +4018,7 @@ Spokar:
 St. James of London:
   Badger:
   - st. james of london - 27mm silvertip
+  - st. james of london black tall handle silvertip badger shaving brush, 27mm fan
   Ivory Super Badger:
   - london stubby badger 24mm
 Stando:
@@ -4054,6 +4112,7 @@ Stirling:
   - stirling boar
   - stirling boar 24m
   - stirling boar 24mm
+  - stirling boar 28mm
   - stirling boar brush
   - stirling boar white handle
   - stirling soap co - boar 24mm
@@ -4097,6 +4156,7 @@ Stirling:
   - stirling - li'l brudder synthetic, 22mm link
   - stirling - synthetic li'l brudder
   - stirling -lil' brudder, 22 mm (synthetic) link
+  - stirling lil brudder 22mm synthetic
   - stirling lil brudder synthetic
   - stirling lil brudder synthetic 22mm link
   - stirling lil brudder synthetic shaving brush, 24mm link
@@ -4212,8 +4272,11 @@ Surrey:
   - surrey blue handle vintage boar
   - surrey boar
   - surrey boar (nos, red handle)
+  - surrey vintage blue handle boar
 TanZ:
   Badger:
+  - tanz ev
+  - tanz z-slim
   - turning by tanz - badger
 Tatara:
   Masamune Boar:
@@ -4252,6 +4315,9 @@ The Holy Black:
   - the holy black horn handle badger - new york
   - the holy black horn handle badger - nyc
 The Razor Company:
+  Badger:
+  - the razor company - the herald - manchurian silvertip badger, 26mm
+  - trc - the herald - silvertip badger
   Synthetic:
   - the razor company blue and white
   - the razor company viceroy
@@ -4302,6 +4368,9 @@ Trotter Handcrafts:
   - trotter daliesque
   - trotter handcrafts lavender sno
   - trotter handcrafts w/ ace high mountain white
+TroyCraft:
+  Boar:
+  - troycraft unbleached boar
 True Inline Grooming:
   Boar:
   - true inline grooming shaving brush
@@ -4385,6 +4454,7 @@ Van der Hagen:
   Boar:
   - van der hagen - boar brush
   - van der hagen - boar, 24mm
+  - van der hagen boar
   - van der hagen boar brish
   - van der hagen boar brush
   - van der hagen natural boar
@@ -4484,6 +4554,7 @@ Wald:
   - wald a1 - bills mafia pour
   - wald a1 - lime
   - wald a1 29mm nimbus
+  - wald a1 lime
   - wald a1 synthetic
   - wald a1 synthetic "chryselephantine"
   - wald bloodline wave a1 og
@@ -4534,6 +4605,7 @@ West Coast Shaving:
   - west coast shaving - ivory 24mm silvertip
   - west coast shaving - silvertip badger
   - west coast shaving 24mm silvertip badger
+  - west coast shaving badger
   - west coast shaving badger brush
   - west coast shaving green handle badger
   - west coast shaving honeycomb pure badger
@@ -4563,6 +4635,7 @@ West Coast Shaving:
   - west coast shaving green honeycomb synthetic 24mm
   - west coast shaving green honeycomb tuxedo 24mm
   - west coast shaving synthetic 24mm
+  - west coast shaving two tone tall, red & white
 Whipped Dog:
   Badger:
   - whipped dog - silvertip 22mm tall handle
@@ -4646,6 +4719,7 @@ Wolf Whiskers:
   - wolf whiskers ginny's joy in julie shape 25mm black wolf bulb
   - wolf whiskers ginny's joy julie 25mm black wolf
   - wolf whiskers green "milkglass" synthetic
+  - wolf whiskers synthetic
 WSP:
   Badger:
   - wsp "prince" 22mm silvertip
@@ -4775,6 +4849,7 @@ Yaqi:
   - yaqi - white resin - handle w/ yaqi - tuxedo - 30mm synthetic knot
   - yaqi 22m plissoft
   - yaqi 22mm synth
+  - yaqi 22mm tuxedo
   - yaqi 24 cm janus bifrons
   - yaqi 24 mm janus bifrons
   - yaqi 24 mm janus bifrons synthetic
@@ -4981,6 +5056,7 @@ Zenith:
   - zenith chubby $inferiortosynth
   - zenith chubby boar
   - zenith chubby butterscotch
+  - zenith chubby scruby 24mm boar
   - zenith cobalt blue (505bc se) 28mm boar knot
   - zenith kintsugi 505cb se
   505BC SE:
@@ -5132,6 +5208,7 @@ Zenith:
   - zenith bristle
   - zenith new titanio 22mm boar knot
   - zenith olive handle unbleached boar
+  - zenith olive wood handle unbleached boar
   - zenith pure bristle unbleached
   - zenith smaller boar chrome handle (b38)
   - zenith unbleached boar
@@ -5170,6 +5247,7 @@ Zenith:
   - zenith - b2 pro aluminum 26mm
   - zenith b2 (b03-a26)
   - zenith boar b03-a26 (b2)
+  - zenith pro
   - zenith pro aluminum
   - zenith pro aluminum boar
   - zenith pro aluminum handle boar b2
@@ -5267,6 +5345,7 @@ Zenith:
   - zenith chubby scrubby 24 mm
   - zenith chubby scrubby 24mm
   - zenith chubby scrubby 24mm boar
+  - zenith chubby scrubby 24mm boar brush
   - zenith chubby scrubby 28mm boar
   - zenith chubby scrubby boar
   - zenith chubby scrubby boar - 24mm

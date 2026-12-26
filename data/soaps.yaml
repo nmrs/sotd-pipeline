@@ -142,6 +142,10 @@ Abbate Y La Mantia:
       patterns:
       - abbate.*matteo
       wsdb_slug: abbate-y-la-mantia-matteo-911-soap
+    Monet:
+      patterns:
+      - ab+at+e.*\bmonet\b
+      wsdb_slug: abbate-y-la-mantia-monet-soap
     Vegano:
       patterns:
       - abbate.*vegano
@@ -168,12 +172,15 @@ Acqua Di Parma:
   scents:
     Barbiere:
       patterns:
-      - acqua di parma.*(?:barbiere)?
+      - (acqua di parma|adp).*(?:barbiere)?
       wsdb_slug: acqua-di-parma-barbiere-soap
 Adopted Acres:
   patterns:
   - adopted acres
   scents:
+    2026 Ohio Wet Shaver Meetup Soap:
+      patterns:
+      - adopted acres.*2026.*ohio.*meetup
     Barely There:
       patterns:
       - adopted acres.*barely there
@@ -189,6 +196,9 @@ Adopted Acres:
     Dusty Leigh's Tonsorial Parlor:
       patterns:
       - dusty leigh.*tonsorial parlor
+    Eternal Lavender:
+      patterns:
+      - adopted acres.*eternal lavender
     Family First:
       patterns:
       - adopted.*family.*first
@@ -201,9 +211,19 @@ Adopted Acres:
     Imaginarium:
       patterns:
       - adopted.*imaginarium
+    It's a Beaut, Clark:
+      patterns:
+      - adopted acres.*beaut.*clark
     Lakeside Interlude:
       patterns:
       - lakeside interlude
+    Little Full, Lotta Sap:
+      patterns:
+      - adopted acres.*little full.*lotta sap
+    Midnight Bloom:
+      Format: Cream
+      patterns:
+      - adopted acres.*midnight bloom
     Mint Cherry Barbershop:
       patterns:
       - adopted acres.*mint cherry barb
@@ -232,6 +252,12 @@ Adopted Acres:
     Texas Spirit:
       patterns:
       - texas spirit
+    The RV Incident:
+      patterns:
+      - adopted acres.*rv incident
+    The Stockyard Barber:
+      patterns:
+      - adopted acres.*stockyard barber
     Triple Dog Dare:
       patterns:
       - adopted acres.*triple dog dare
@@ -319,6 +345,10 @@ Anbbas:
   patterns:
   - anbbas
   - annabas
+  scents:
+    Sandalwood:
+      patterns:
+      - an+a?b+as.*sandalwood
 Angora Soaps:
   patterns:
   - angora soaps?
@@ -370,7 +400,7 @@ Areffa Soap:
     Kentucky Bourbon:
       patterns:
       - areffa.*kentucky bourbon
-    Phantom of Kiev: # https://areffasoap.com/en/phantom-of-kyiv/
+    Phantom of Kiev:
       patterns:
       - aref+a.*phantom.*kyiv
     Raudr Reyk (Red Smoke):
@@ -426,6 +456,9 @@ Ariana & Evans:
     Barbiere Classico:
       patterns:
       - barbiere? clas+ico
+    Barbiere di Famiglia Christmas:
+      patterns:
+      - (arian|a&e).*barbiere.*christmas
     Barbiere Sofisticato:
       patterns:
       - (ariana|a&e).*barbiere sofisticato
@@ -531,6 +564,9 @@ Ariana & Evans:
       patterns:
       - (arian|a&e).*indo[ -]ink
       wsdb_slug: ariana-and-evans-indo-ink-soap
+    Intoxica:
+      patterns:
+      - (arian|a&e).*intoxica
     Kaizen:
       patterns:
       - \bkaizen\b
@@ -610,7 +646,7 @@ Ariana & Evans:
       - plum.*bliss
     Posion Hemlock:
       patterns:
-      - poison hemlock # https://www.therazorcompany.com/products/ariana-evans-poison-hemlock-shaving-soap-4oz
+      - poison hemlock
     Pomegranate & Wood:
       patterns:
       - (arian|a&e|pedro).*pomegranate
@@ -671,9 +707,10 @@ Ariana & Evans:
       patterns:
       - (ariana|a&e|club).*grave
       wsdb_slug: ariana-and-evans-the-graveyard-soap
-    The Kingdom: # https://thirstybadger.ca/shaving-fragrance-homage/
+    The Kingdom:
       patterns:
-        - (arian|a&e).*kingdom
+      - (arian|a&e).*kingdom
+      wsdb_slug: ariana-and-evans-the-kingdom-soap
     The Novelist:
       patterns:
       - (ariana|a&e|club).*novelist
@@ -728,7 +765,7 @@ Ariana & Evans:
     Watermelon Cachaca:
       format: Cream
       patterns:
-      - watermelon.*cach?ach?a # https://aegrooming.com/products/watermelon-cachaca-shaving-cream     
+      - watermelon.*cach?ach?a
     Which One's Pink?:
       patterns:
       - which one'?s pink
@@ -799,6 +836,7 @@ Australian Private Reserve:
     Fougère Bourbon Rose:
       patterns:
       - (apr|aus).*foug.*bourbon.*rose
+      wsdb_slug: australian-private-reserve-fougere-bourbon-rose-soap
     Fougère Trois:
       patterns:
       - foug[eè]re trois
@@ -834,6 +872,7 @@ Australian Private Reserve:
     Winterfall:
       patterns:
       - (aus|apr).*winterfall
+      wsdb_slug: australian-private-reserve-winterfall-soap
 Aveeno:
   patterns:
   - aveeno
@@ -859,6 +898,7 @@ Azalea City Suds:
     Reserve Stock:
       patterns:
       - azalea.*reserve stock
+      wsdb_slug: azalea-city-suds-reserve-stock-soap
 Back to Basics Log Cabin:
   patterns:
   - back to basics lo[gf] cabin
@@ -1448,6 +1488,9 @@ BBS Soaps:
     Nile Lotus:
       patterns:
       - bbs.*nile lotus
+    Oni:
+      patterns:
+      - bbs.*oni
     Pacific Horror:
       patterns:
       - \bbbs\b.*pacific horror
@@ -1578,6 +1621,7 @@ Black Ship Grooming:
     Captain's Reserve:
       patterns:
       - black ?ship.*captain.*reserve
+      wsdb_slug: black-ship-grooming-captains-reserve-soap
     Classic:
       patterns:
       - black ship.*classic
@@ -1635,6 +1679,9 @@ Bomb Drop:
     Dune Goblin:
       patterns:
       - dune goblin
+    Robo Barber:
+      patterns:
+      - bomb drop.*robo barber
 Bombay Shaving Company:
   patterns:
   - bombay shaving company
@@ -1704,12 +1751,14 @@ Bufflehead Soap Co.:
     Petite Fleur:
       patterns:
       - bufflehead.*petit.*fleur
-    Updog: # https://imgur.com/Ps6s0ka
+    Updog:
       patterns:
       - bufflehead.*updog
-    Velvet Ditch: # https://imgur.com/ZKC9c0V
+      wsdb_slug: bufflehead-soap-co-updog-soap
+    Velvet Ditch:
       patterns:
       - bufflehead.*velvet.*ditch
+      wsdb_slug: bufflehead-soap-co-velvet-ditch-soap
 Bundubeard:
   patterns:
   - bund\wbeard
@@ -1878,6 +1927,13 @@ Captain's Choice:
       patterns:
       - choice.*venture
       wsdb_slug: captains-choice-venture-soap
+Carden Farms:
+  patterns:
+  - carden farms
+  scents:
+    Carden Gentleman:
+      patterns:
+      - carden gentleman
 Carnavis & Richardson:
   patterns:
   - carnavis.*richardson
@@ -1954,6 +2010,10 @@ Catie's Bubbles:
     Colonia:
       patterns:
       - catie.*col[io]nia\b(.*acqua.*parma.*dupe)?
+    Confiant:
+      patterns:
+      - confiant
+      wsdb_slug: caties-bubbles-confiant-soap
     Connecticut Shade:
       patterns:
       - connecticut shade
@@ -2244,6 +2304,10 @@ Cella:
       format: Cream
       patterns:
       - buon.*sandalo
+    Rapid:
+      format: Gel
+      patterns:
+      - cella.*rapid
     Riserva Fresco:
       format: Cream
       patterns:
@@ -2341,6 +2405,7 @@ Chicago Grooming Co.:
       format: Cream
       patterns:
       - chicago.*lavender
+      wsdb_slug: chicago-grooming-co-lavender-soap
     Montrose Beach:
       patterns:
       - mon?trose beach
@@ -2590,6 +2655,13 @@ Col. Ichabod Conk:
     Lime:
       patterns:
       - conk.*lime
+Cold Blade:
+  patterns:
+  - cold blade
+  scents:
+    Rofaza:
+      patterns:
+      - cold blade.*rofaza
 Cold River Soap Works:
   patterns:
   - 'cold river(?: soap)? ?works'
@@ -2641,6 +2713,7 @@ Cooper & French:
     Old Goat:
       patterns:
       - co+p+er.*old goat
+      wsdb_slug: cooper-and-french-old-goat-soap
     Unscented:
       patterns:
       - cooper.*unscented
@@ -2728,6 +2801,10 @@ Crowne & Crane:
     Green Tea:
       patterns:
       - crown.*green ?tea
+    North Woods:
+      patterns:
+      - crown.*north ?woods
+      wsdb_slug: crowne-and-crane-north-woods-soap
     Peppered Plum:
       patterns:
       - crown.*peppered plum
@@ -2843,6 +2920,7 @@ Declaration Grooming:
     '1904':
       patterns:
       - (declaration|dg).*1904
+      wsdb_slug: declaration-grooming-1904-soap
     88 Chestnut St:
       patterns:
       - 88 chestnut
@@ -2863,6 +2941,7 @@ Declaration Grooming:
     Albizia:
       patterns:
       - albizia
+      wsdb_slug: declaration-grooming-albizia-soap
     Apogee:
       patterns:
       - (declaration|\bdg\b).*apogee
@@ -2900,6 +2979,7 @@ Declaration Grooming:
     Cerberus Fougère:
       patterns:
       - cerberus foug[eè]re
+      wsdb_slug: declaration-grooming-cerberus-fougere-soap
     Chaipre:
       patterns:
       - (declaration|\bdg\b).*chaipre
@@ -3194,6 +3274,9 @@ DentonMajik:
     Pink Floyd:
       patterns:
       - denton.*pink.*floyd
+    Strayers Maumee Apothecary:
+      patterns:
+      - denton.*strayer.*maumee
 Derby:
   patterns:
   - derby
@@ -3288,6 +3371,10 @@ Dr. Jon's:
       patterns:
       - lemongrass.*geranium
       wsdb_slug: dr-jons-lemongrass-and-geranium-soap
+    Krampus:
+      patterns:
+      - \bjon\b.*krampus
+      wsdb_slug: dr-jons-krampus-soap
     Onward to Victory:
       patterns:
       - \bjon\b.*onward.*victory
@@ -3376,6 +3463,10 @@ Eleven:
       patterns:
       - eleven.*apollo
       wsdb_slug: eleven-apollo-soap
+    Barbershop:
+      patterns:
+      - eleven.*barbershop
+      wsdb_slug: eleven-barbershop-soap
     Blue Spruce:
       patterns:
       - eleven.*blue spruce
@@ -3435,6 +3526,7 @@ Elysian:
     Pineapple Ambrosia:
       patterns:
       - pineapple ambrosia
+      wsdb_slug: elysian-pineapple-ambrosia-soap
     Shaved Ice:
       patterns:
       - elysia\w\b.*shaved ice
@@ -3514,10 +3606,19 @@ Eufros:
   - eufros
   - jabon ?man
   scents:
+    Argos:
+      patterns:
+      - eufros.*argos
+    Aura de Lavanda:
+      patterns:
+      - eufros.*aura.*lavanda
     Brisa de Oriente:
       patterns:
       - brisa de oriente
       wsdb_slug: eufros-brise-de-oriente-soap
+    Iberian Shave:
+      patterns:
+      - eufros.*iberian shave
     Rosa-Oud:
       patterns:
       - eufros.*ros.*oud
@@ -3528,6 +3629,10 @@ Eufros:
     Special Edition 2025 Iberian Shave:
       patterns:
       - eufros.*special edition.*2025.*iberian
+    Tobacco:
+      patterns:
+      - eufros.*tobacco
+      wsdb_slug: eufros-tobacco-soap
     Vetiver de Haití:
       patterns:
       - eufros.*vetiver.*hait
@@ -3540,6 +3645,7 @@ Extrò Cosmesi:
     17° Stormo:
       patterns:
       - 17.*stormo
+      wsdb_slug: extro-cosmesi-17-stormo-soap
     Absinthium:
       patterns:
       - absinthium
@@ -3567,6 +3673,9 @@ Extrò Cosmesi:
       patterns:
       - extr.*egyptian oudh
       wsdb_slug: extro-cosmesi-egyptian-oudh-soap
+    Felce e Biancospino:
+      patterns:
+      - extr.*felce.*biancospino
     Frà Rinik:
       patterns:
       - fr[aà] ?rinik
@@ -3706,11 +3815,16 @@ Fine Accoutrements:
 First Canadian Shave:
   patterns:
   - first canadian shave
+  - \bfcs\b
   scents:
     Mañana De Lila:
       patterns:
       - ma[nñ]ana de lila
       wsdb_slug: first-canadian-shave-manana-de-lila-soap
+    Motherfucker:
+      patterns:
+      - (first canadian shave|\bfcs\b).*motherfucker
+      wsdb_slug: first-canadian-shave-motherfucker-soap
     Northern Fougère:
       patterns:
       - canadian.*northern foug[eè]re
@@ -3825,6 +3939,7 @@ Fuzzyface Soaps:
     Kentucky Bourbon:
       patterns:
       - fuzzy.*kentucky bourbon
+      wsdb_slug: fuzzyface-soaps-kentucky-bourbon-soap
 GBS:
   patterns:
   - \bg\.? ?b\.? ?s\.?\b
@@ -4156,6 +4271,7 @@ Grooming Dept:
     Veritas:
       patterns:
       - grooming.*veritas
+      wsdb_slug: grooming-dept-veritas-soap
     Wonderland:
       patterns:
       - grooming.*wonderland
@@ -4217,6 +4333,9 @@ Haku:
     Cedarwood:
       patterns:
       - haku.*cedarwood
+    Crimson:
+      patterns:
+      - haku.*crimson
     Darktide:
       patterns:
       - haku.*darktide
@@ -4313,6 +4432,10 @@ Hearth and Altar:
     Barren Earth (Demeter):
       patterns:
       - hearth.*barren.*earth
+    Brute Immortal (Heracles):
+      patterns:
+      - hearth.*brute immortal
+      - hearth.*heracles
     Captivating Coconut Lime (Calypso):
       patterns:
       - captivating.*coconut
@@ -4398,7 +4521,7 @@ Hendrix Classics & Co:
       wsdb_slug: hendrix-classics-and-co-magique-soap
     Neon Moon:
       patterns:
-      - (hendrix.*|hc&c).*neon moon
+      - (hendrix.*|hc&c|hcss).*neon moon
     Qing Long:
       patterns:
       - qing l[io]ng
@@ -4422,6 +4545,9 @@ Hendrix Classics & Co:
       - hendrix classics(.*\bco.?)?.*unscented
       - hc&c.*unscented
       wsdb_slug: hendrix-classics-and-co-unscented-soap
+    Urban Cowboy:
+      patterns:
+      - (hendrix.*|hc&c).*urban cowboy
     Year of the Dragon:
       patterns:
       - year of the dragon
@@ -4455,6 +4581,9 @@ Henri et Victoria:
       patterns:
       - cognac.*cuban
       wsdb_slug: henri-et-victoria-cognac-and-cuban-cigars-soap
+    Costa:
+      patterns:
+      - henri.*costa
     Duc de Santal:
       patterns:
       - duc de|u santal
@@ -4475,6 +4604,9 @@ Henri et Victoria:
     Navigateur:
       patterns:
       - henri.*navigateur
+    Oud Wood:
+      patterns:
+      - henri.*victoria.*oud ?wood
     Unscented:
       patterns:
       - henri.*victoria.*unscented
@@ -4572,6 +4704,16 @@ Highland Springs Soap Co.:
       patterns:
       - highland.*tobacco oud
       wsdb_slug: highland-springs-soap-co-tobacco-oud-soap
+Hippocampus Soap Co.:
+  patterns:
+  - hippocampus( soap (co.?)?)?
+  scents:
+    Eucalyptea:
+      patterns:
+      - hippocampus.*eucalyptea
+    Holly Jolly:
+      patterns:
+      - hippocampus.*holly jolly
 Hoffman's:
   patterns:
   - hoffman'?s
@@ -5144,6 +5286,9 @@ Little Sugar Soap Co.:
     Barbershop:
       patterns:
       - little sugar.*barbershop
+    Fougère aux Arcs:
+      patterns:
+      - little sugar.*foug[eè]re aux arcs
     Shady Holler:
       patterns:
       - little sugar.*shady holler
@@ -5220,6 +5365,7 @@ Los Jabones de Joserra:
     Céfiro:
       patterns:
       - jabones.*c[eè]firo
+      wsdb_slug: los-jabones-de-joserra-cefiro-soap
     Kush:
       patterns:
       - jabon.*kush
@@ -5286,9 +5432,6 @@ M.O.W.:
 MER Shaving:
   patterns:
   - \bmer ?shaving
-MMGP:
-  patterns:
-  - \bmmgp\b
 MacDuff's Soap Company:
   patterns:
   - ma?c\s*duff['’]?s?(?:\s+(?:soap\s+)?co\.?(?:mpany)?)?
@@ -5310,6 +5453,10 @@ MacDuff's Soap Company:
       patterns:
       - macduff.*back.*bourbon
       wsdb_slug: macduffs-soap-company-backcountry-bourbon-soap
+    Bad Santa:
+      patterns:
+      - macduff.*bad santa
+      wsdb_slug: macduffs-soap-company-bad-santa-soap
     Badlands:
       patterns:
       - macduff.*badlands?
@@ -5399,6 +5546,14 @@ MacDuff's Soap Company:
       patterns:
       - rosemary sea salt
       wsdb_slug: macduffs-soap-company-rosemary-sea-salt-soap
+    Santa's Cheer:
+      patterns:
+      - macduff.*santa.*cheer
+      wsdb_slug: macduffs-soap-company-santas-cheer-soap
+    Santa's Workshop:
+      patterns:
+      - macduff.*santa.*workshop
+      wsdb_slug: macduffs-soap-company-santas-workshop-soap
     Spring Cabin:
       patterns:
       - macduff.*spring cabin
@@ -5419,6 +5574,10 @@ MacDuff's Soap Company:
       patterns:
       - wild rose country
       wsdb_slug: macduffs-soap-company-wild-rose-country-soap
+    Winter Cabin:
+      patterns:
+      - (mac ?duff|mcd).*winter cabin
+      wsdb_slug: macduffs-soap-company-winter-cabin-soap
     Worst Cabin Ever:
       patterns:
       - worst cabin ever
@@ -5462,6 +5621,14 @@ Maggard Razors:
       patterns:
       - mag.*tobacco.*leather
       wsdb_slug: maggard-razors-tobacco-and-leather-soap
+Malizia Uomo:
+  patterns:
+  - malizia.*uomo
+  scents:
+    Vetyver:
+      format: Foam
+      patterns:
+      - malizia.*vet[yi]ver
 Mama Bear's Soaps:
   patterns:
   - mam+a bear('s)?( soaps)?
@@ -5506,7 +5673,7 @@ Martin de Candre:
       wsdb_slug: martin-de-candre-fougere-soap
     Magellan:
       patterns:
-      - (martin|mdc).*magel+an
+      - (martin|mdc).*magel+[ae]n
     Nature:
       patterns:
       - candre.*nature
@@ -5567,6 +5734,9 @@ Master Soap Creations:
       patterns:
       - master.*pole position
       wsdb_slug: master-soap-creations-pole-position-soap
+    Tabacchi:
+      patterns:
+      - (master|msc).*tabacchi
     Unscented:
       patterns:
       - master.*creations.*unscented
@@ -5677,6 +5847,7 @@ Mickey Lee Soapworks:
     Réunion:
       patterns:
       - mickey ?lee.*r[ée]union
+      wsdb_slug: mickey-lee-soapworks-reunion-soap
     Ruby's Green:
       patterns:
       - (mickey|lee).*ruby.*green
@@ -5688,6 +5859,7 @@ Mickey Lee Soapworks:
     The Drunken Goat:
       patterns:
       - mickey lee.*drunken.*goat
+      wsdb_slug: mickey-lee-soapworks-the-drunken-goat-soap
     The Kraken:
       patterns:
       - mickey.*kraken
@@ -5769,6 +5941,17 @@ Mitchell's:
       - mitch.*wool ?fat
       - ^\W*mwf\b
       wsdb_slug: mitchells-wool-fat-mitchells-wool-fat-soap
+MMGP:
+  patterns:
+  - \bmmgp\b
+  - (mister|mr\.?) murray'?s?( grooming products)?
+  scents:
+    Orange County Darling:
+      patterns:
+      - \bmmgp\b.*orange county
+    To Catch a Fox:
+      patterns:
+      - (\bmmgp\b|(mister|mr\.?)\s*murray['’]?s).*to catch a fox
 Moon Soaps:
   patterns:
   - ^moon(?:\s*soaps?)?(?:\s+co\.?(?:mpany)?)?
@@ -6121,6 +6304,7 @@ Noble Otter:
     Dax:
       patterns:
       - noble.*dax
+      wsdb_slug: noble-otter-dax-soap
     Eros' Ambrosia:
       patterns:
       - eros'? ambrosia
@@ -6257,6 +6441,9 @@ Nomad Theory:
   patterns:
   - nomad theory
   scents:
+    Havana:
+      patterns:
+      - nomad.*havana
     Kyoto:
       patterns:
       - nomad.*kyoto
@@ -6476,6 +6663,9 @@ PAA:
     Shave Chaser:
       patterns:
       - paa.*shave chaser
+    Space Nog:
+      patterns:
+      - space nog
     Tea Party 508:
       patterns:
       - tea party 50[83]
@@ -6558,6 +6748,14 @@ Panta Rei:
     Gattapardo:
       patterns:
       - panta.*gattapardo
+Park Avenue:
+  patterns:
+  - park avenue
+  scents:
+    Classic:
+      format: Cream
+      patterns:
+      - park avenue.*classic
 Pear's:
   patterns:
   - ^pear'?s
@@ -6565,6 +6763,14 @@ Pereira:
   default format: Cream
   patterns:
   - pereira(?:.*shavery)*
+Personal Care:
+  patterns:
+  - personal care
+  scents:
+    Vanilla Cake:
+      format: Cream
+      patterns:
+      - personal care.*vanilla cake
 Phoenix & Beau:
   patterns:
   - phoenix.*beau
@@ -6590,6 +6796,7 @@ Phoenix & Beau:
     Whitechapel:
       patterns:
       - phoenix.*whitechapel
+      wsdb_slug: phoenix-and-beau-whitechapel-soap
 Pink Woolf:
   patterns:
   - pink ?woolf
@@ -6735,6 +6942,9 @@ Razor Emporium:
       patterns:
       - razor emporium.*old school
       wsdb_slug: razor-emporium-old-school-soap
+    Prarie Winds:
+      patterns:
+      - razor emporium.*prairie winds
     Sandalwood:
       patterns:
       - razor emporium.*sandalwood
@@ -6758,6 +6968,7 @@ RazoRock:
     Alchemy:
       patterns:
       - razor\w+ck.*alchemy
+      wsdb_slug: razorock-alchemy-soap
     American Barber:
       patterns:
       - razorock.*american barber
@@ -6795,6 +7006,7 @@ RazoRock:
     Puros:
       patterns:
       - razorock.*puros
+      wsdb_slug: razorock-puros-soap
     Santa Maria del Fiore:
       patterns:
       - razor+ock.*santa maria
@@ -6884,6 +7096,11 @@ Red Panda Grooming:
 Reef Point Soaps:
   patterns:
   - reef point soaps
+  scents:
+    Classic Barbershop:
+      patterns:
+      - reef point.*classic barber ?shop
+      wsdb_slug: reef-point-soaps-classic-barbershop-soap
 Reuzel:
   patterns:
   - reuzel
@@ -7096,6 +7313,9 @@ Scentsy:
       - scentsy.*(?:sandal.*tangerine|tangerine.*sandal)
       - scentsy.*tangerine
       wsdb_slug: scentsy-sandalwood-tangerine-soap
+    Vanilla Bourbon:
+      patterns:
+      - scentsy.*vanilla.*bourbon
 Schmiere:
   patterns:
   - schmiere
@@ -7428,9 +7648,11 @@ Southern Witchcrafts:
     Alchemist:
       patterns:
       - southern w.*alchemist
+      wsdb_slug: southern-witchcrafts-alchemist-soap
     Anthropophagy:
       patterns:
       - anthropophagy
+      wsdb_slug: southern-witchcrafts-anthropophagy-soap
     Arcane Abyss:
       patterns:
       - arca.*abyss
@@ -7443,6 +7665,10 @@ Southern Witchcrafts:
       patterns:
       - boonana
       wsdb_slug: southern-witchcrafts-boonana-soap
+    Carmilla:
+      patterns:
+      - carmilla
+      wsdb_slug: southern-witchcrafts-carmilla-soap
     Carpathia:
       patterns:
       - carpathia
@@ -7653,6 +7879,10 @@ Stirling Soap Co.:
       patterns:
       - stirl.*almond
       wsdb_slug: stirling-soap-co-almond-creme-soap
+    Almost Heaven:
+      patterns:
+      - st[ie]rling.*almost heaven
+      wsdb_slug: stirling-soap-co-almost-heaven-soap
     Amyris:
       patterns:
       - stirling.*amyris
@@ -7721,6 +7951,9 @@ Stirling Soap Co.:
       patterns:
       - stirling.*british leather
       wsdb_slug: stirling-soap-co-british-leather-soap
+    Brutish:
+      patterns:
+      - st[ie]rling.*brutish
     Burgundy:
       patterns:
       - st[ie]rling.*burgundy
@@ -7797,6 +8030,9 @@ Stirling Soap Co.:
       patterns:
       - st[ie]rling.*dunshire
       wsdb_slug: stirling-soap-co-dunshire-soap
+    Eggnog:
+      patterns:
+      - st[ie]rling.*egg\s*nog
     Electric Sheep:
       patterns:
       - electric shr?eep
@@ -7868,6 +8104,9 @@ Stirling Soap Co.:
       patterns:
       - st[ie]rling.*glastonbury
       wsdb_slug: stirling-soap-co-glastonbury-soap
+    Goron Spice:
+      patterns:
+      - st[ie]rling.*goron spice
     Grapefruit:
       patterns:
       - st[ie]rling.*grapefruit
@@ -7945,7 +8184,7 @@ Stirling Soap Co.:
       - st[ie]rling.*maggard.*meet.*2025
     Maggard Meetup 2026:
       patterns:
-      - st[ie]rling.*maggard.*meetup.*2026
+      - st[ie]rling.*maggard.*meet.*2026
     Mango Sunrise:
       patterns:
       - st[ie]rling.*mango sunrise
@@ -7964,6 +8203,9 @@ Stirling Soap Co.:
       patterns:
       - st[ie]rling.*meghalay
       wsdb_slug: stirling-soap-co-meghalaya-soap
+    Mellon:
+      patterns:
+      - st[ie]rling.*mellon
     Mountain Man:
       patterns:
       - ^(?=.*st[ie]rling)(?=.*mountain man).*
@@ -8049,6 +8291,9 @@ Stirling Soap Co.:
     Regency Man:
       patterns:
       - stirling.*regency man
+    Rejuvenation:
+      patterns:
+      - st[ie]rling.*rejuvenation
     Royal:
       patterns:
       - stirling.*royal
@@ -8087,6 +8332,9 @@ Stirling Soap Co.:
     Seine Reserve:
       patterns:
       - seine.*res[er]+ve
+    Senescence:
+      patterns:
+      - st[ie]rling.*senescence
     Shadow Orchid:
       patterns:
       - st[ie]rling.*shadow.*orchid
@@ -8186,6 +8434,9 @@ Stirling Soap Co.:
       patterns:
       - \bvaren\b
       wsdb_slug: stirling-soap-co-varen-soap
+    Verbena:
+      patterns:
+      - st[ie]rling.*verbena
     Weekend in Malibu:
       patterns:
       - weekend in malibu
@@ -8201,6 +8452,9 @@ Stirling Soap Co.:
       patterns:
       - st[ie]rling.*witchy woman
       wsdb_slug: stirling-soap-co-witchy-woman-soap
+    Yue:
+      patterns:
+      - st[ie]rling.*\byue\b
 Stone Cottage Soapworks:
   patterns:
   - stone cottage( soaps?( ?works( inc.?)?)?)?
@@ -8227,7 +8481,7 @@ Stone Field Shaving Company:
       - stone field.*north.*fifty
     Sippin' By The Fire:
       patterns:
-      - stone field.*sippin.*fire
+      - sippin.*fire
 Storybook Soapworks:
   patterns:
   - story ?book (?:soap ?)?(works)?
@@ -8240,6 +8494,7 @@ Storybook Soapworks:
     Elysium:
       patterns:
       - storybook.*elysium
+      wsdb_slug: storybook-soapworks-elysium-soap
     Fresca Intensa:
       patterns:
       - fresca intens
@@ -8247,6 +8502,7 @@ Storybook Soapworks:
     Hallward's Dream:
       patterns:
       - hallward.*dream
+      wsdb_slug: storybook-soapworks-hallwards-dream-soap
     Hook:
       patterns:
       - story ?book.*hook
@@ -8385,6 +8641,9 @@ Subtle Art Soap Co.:
     Orange & Patchouli:
       patterns:
       - subtle.*orange.*patchouli
+    Peppermint Cocoa:
+      patterns:
+      - subtle.*peppermint.*cocoa
     Rain Cloud:
       patterns:
       - subtle.*rain.*cloud
@@ -8775,11 +9034,15 @@ Talent Soap Factory:
     Reefer Madness:
       patterns:
       - (talent|tsf).*reefer madness
+    Riviera:
+      patterns:
+      - (talent|tsf).*riviera
+      wsdb_slug: talent-soap-factory-riviera-soap
     Sage:
       patterns:
       - (talent|tsf).*sage
       wsdb_slug: talent-soap-factory-sage-soap
-    Saponimind: # https://media.wetshav.ing/posts/Vc/ne/VcneI9eUZtlXrnO.jpg
+    Saponimind:
       patterns:
       - saponimind
     Save the Earth:
@@ -9106,6 +9369,9 @@ The Cajun Blade:
   patterns:
   - (?:(the|a) )?cajun ?blade
   scents:
+    Acadia:
+      patterns:
+      - cajun ?blade.*acadia
     Apex:
       patterns:
       - cajun ?blade.*apex
@@ -9222,6 +9488,7 @@ The Goodfellas' Smile:
     Inferno:
       patterns:
       - goodfella.*inferno
+      wsdb_slug: the-goodfellas-smile-inferno-soap
     Orange Empire:
       patterns:
       - orange empire
@@ -9350,6 +9617,9 @@ The Sudsy Soapery:
       patterns:
       - lemon.*rose.*chypre
       wsdb_slug: the-sudsy-soapery-lemon-rose-chypre-soap
+    Limedanum:
+      patterns:
+      - sudsy.*limedanum
     Sandalwood & Citrus:
       patterns:
       - sudsy.*sandalwood.*citrus
@@ -9430,6 +9700,13 @@ Tiki Bar Soaps:
 Tim's Soap:
   patterns:
   - tim'?s( soap)?
+Touque and Toucan:
+  patterns:
+  - tou?que.*toucan
+  scents:
+    Caprificus:
+      patterns:
+      - touque.*caprificus
 Trader Joe's:
   patterns:
   - trader joe'?s?
@@ -9706,6 +9983,7 @@ West of Olympia:
     Pride:
       patterns:
       - west.*olympia.*pride
+      wsdb_slug: west-of-olympia-pride-soap
     Tobacco & Coffee:
       patterns:
       - tobacco.*coffee
@@ -9829,6 +10107,9 @@ Whole Hog Shaving Co.:
   patterns:
   - whole hog( shaving co\.)?
   scents:
+    Moonless Midnight:
+      patterns:
+      - whole hog.*moonless midnight
     Sonnet 54:
       patterns:
       - whole hog.*sonnet 54
@@ -9866,6 +10147,7 @@ Wholly Kaw:
     Chypre Rose Concerto:
       patterns:
       - \bkaw\b.*chypre rose concerto
+      wsdb_slug: wholly-kaw-chypre-rose-concerto-soap
     Club Yanka:
       patterns:
       - club yu?anka
@@ -10076,6 +10358,7 @@ Wild West Shaving Co.:
     Ann Bassett:
       patterns:
       - wild west.*ann bassett
+      wsdb_slug: wild-west-shaving-co-ann-bassett-soap
 Wilkinson Sword:
   patterns:
   - wilk.*sword
@@ -10150,6 +10433,9 @@ Xabons Xavieiro:
   patterns:
   - xabons xavieiro
   scents:
+    Inverno:
+      patterns:
+      - xabons xavieiro.*inverno
     Koko Nudo:
       patterns:
       - xabons.*koko nudo

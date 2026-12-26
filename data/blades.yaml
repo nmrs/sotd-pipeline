@@ -561,7 +561,7 @@ DE:
       patterns:
         - my.*blades
   Mühle:
-    Traditional:
+    K1:
       patterns:
         - "m[uü]hle"
   Neva:
@@ -840,6 +840,9 @@ DE:
       patterns:
         - topaz.*(stain|\bss\b)
   Treet:
+    7 Days:
+      patterns:
+        - treet.*7.*days
     Black Beauty:
       patterns:
         - treet\s*bla
@@ -986,7 +989,7 @@ FHS:
   Feather:
     FHS-1:
       patterns:
-        - (feather)?.*(fhs|asd)
+        - (feather)?.*(fh ?s|asd)
   OneBlade:
     HiCarbon SE:
       patterns:

@@ -111,6 +111,11 @@ Alshabab:
   Razor:
     patterns:
       - al ?shabab
+Aniel:
+  Straight:
+    format: Straight
+    patterns:
+      - aniel(?:.*\d{1,2}/(8|16))?
 Annie:
   Hair Shaper:
     format: Shavette (Hair Shaper)
@@ -123,6 +128,11 @@ Anton Wingen Jr.:
       - wing[ea]n.*red point
     straight:
       - ^(?!.*red point).*wingen.*(straight|\d{1,2}/(8|16)|ground)
+Aporis:
+  Straight:
+    format: Straight
+    patterns:
+      - aporis(?:.*\d{1,2}/(8|16))?
 A.R. Justice:
   Straight:
     format: Straight
@@ -418,6 +428,11 @@ Campobasso:
     format: Straight
     patterns:
       - camp[ao]basso(?:.*\d{1,2}/(8|16))?
+Cape:
+  Straight:
+    format: Straight
+    patterns:
+      - cape(?:.*\d{1,2}/(8|16))?
 Carbon:
   Cx:
     patterns:
@@ -656,6 +671,10 @@ Dovo:
     point: Spanish
     patterns:
       - dovo bergi
+  Bismarck:
+    format: Straight
+    patterns:
+      - dovo.*bismarck(?:.*\d{1,2}/(8|16))?
   Carpe Diem:
     format: Straight
     grind: Hollow
@@ -905,7 +924,7 @@ Feather:
     format: Shavette (AC)
     patterns:
       - (?!.*(copy|[ck]loni)).*feather.*(dx|ss|sr|kami)
-      - (?!.*(copy|[ck]loni)).feather.*artist.*clu
+      - (?!.*(copy|[ck]loni)).*feather.*artist.*clu
       - (?!.*(copy|[ck]loni)).*feather.*\bac\b(?:.*(shavette|kami))?
 Fendrihan:
   Dixon:
@@ -1108,6 +1127,11 @@ Geo. Wostenholm & Son:
     format: Straight
     patterns:
       - w[eouü]stenholm(?:.*\d{1,2}/(8|16))?
+Gergely Horváth:
+  Straight:
+    format: Straight
+    patterns:
+      - gergely.*horv[aá]th(?:.*\d{1,2}/(8|16))?
 Gibbs:
   no. 15/17:
     patterns:
@@ -1440,6 +1464,11 @@ Hone:
   15A:
     patterns:
       - hone.*15a
+Houken:
+  Straight:
+    format: Straight
+    patterns:
+      - houken(?:.*\d{1,2}/(8|16))?
 Iberia:
   14 Doble Temple:
     format: Straight
@@ -1953,6 +1982,7 @@ Mühle:
     patterns:
       - R(89|106)
       - "m[uü]hle.*89"
+      - m[uü]hle.*(traditional|classic)
   R103:
     patterns:
       - m\whle.*101
@@ -1963,6 +1993,11 @@ Mühle:
   Unspecified:
     patterns:
       - m[uü]hle
+National:
+  Straight:
+    format: Straight
+    patterns:
+      - national(?:.*\d{1,2}/(8|16))?
 New England Razor Co.:
   Straight:
     format: Straight
@@ -2327,6 +2362,11 @@ Pearl:
   OC:
     patterns:
       - pearl.*oc
+Pechika:
+  Straight:
+    format: Straight
+    patterns:
+      - pechika(?:.*\d{1,2}/(8|16))?
 Peneuf:
   Safety Razor:
     patterns:
@@ -2462,7 +2502,7 @@ RazoRock:
       - razorock.*ez1
   Game Changer:
     patterns:
-      - game.*changer?
+      - g?ame.*changer?
       - gc
       - game.*center
       - game.*ganger
@@ -2707,6 +2747,21 @@ Rubin:
       - '\brubin\b'
       - ruby adjustable
       - Рубин
+Ryūichi Saitō:
+  SK1:
+    patterns:
+      - sait[oō].*sk1(?:.*\d{1,2}/(8|16))?
+  SK2:
+    patterns:
+      - sait[oō].*SK式 2(?:.*\d{1,2}/(8|16))?
+      - sait[oō].*sk2(?:.*\d{1,2}/(8|16))?
+  SK3:
+    patterns:
+      - sait[oō].*sk3(?:.*\d{1,2}/(8|16))?
+  Straight:
+    format: Straight
+    patterns:
+      - sait[oō](?:.*\d{1,2}/(8|16))?
 Saiver:
   DE:
     patterns:
@@ -3120,6 +3175,12 @@ Utopia:
     format: Shavette (Half DE)
     patterns:
       - utopia.*shavette
+Valentini Garage Works:
+  Straight:
+    format: Straight
+    patterns:
+      - valentini.*garage.*works
+      - valentini(?:.*\d{1,2}/(8|16))?
 Valet:
   Autostrop:
     format: Other

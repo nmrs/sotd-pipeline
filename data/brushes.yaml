@@ -3481,6 +3481,10 @@ other_brushes:
     default: Badger
     patterns:
       - trotter
+  TroyCraft:
+    default: Synthetic
+    patterns:
+      - troycraft
   Turn-N-Shave:
     default: Badger
     patterns:

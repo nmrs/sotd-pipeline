@@ -145,6 +145,9 @@ Alpha:
 Alshabab:
   Razor:
   - alshabab original
+Aniel:
+  Straight:
+  - aniel 500 - square point - japanese frameback - 13/16
 Annie:
   Hair Shaper:
   - annie stainless hair shaper
@@ -152,6 +155,9 @@ Anton Wingen Jr.:
   Red Point:
   - anton wingan - red point
   - anton wingen jr. red point
+Aporis:
+  Straight:
+  - aporis 888 7/8 hollow
 Archibald:
   A77 Shavette:
   - archibald a77 shavette
@@ -240,6 +246,8 @@ Atelier Durdan:
   - ad la falux +++
   - atelier durdan - la faulx classique
   - atelier durdan la falux +++
+  - atelier durdan la faulx +
+  - atelier durdan la faulx - stainless
   - atelier durdan le faulx +++
   - atelier durdan le faux + plate
   - atelier durdan le faux plus plate
@@ -385,6 +393,7 @@ Blackland:
   - blackbird ti
   - blackbird ti sb
   - blackbland blackbird ti
+  - blacklan blackbird
   - 'blackland - batch #003 (aluminum blackbird)'
   - 'blackland - batch #003 aluminium blackbird'
   - blackland - batch 003 (aluminum blackbird)
@@ -462,6 +471,7 @@ Blackland:
   - blackland blackbird lite sb stainless satin
   - blackland blackbird lite ss
   - blackland blackbird lite ss / gillette silver blue
+  - blackland blackbird lite ti
   - blackland blackbird lite 🏴☠️
   - blackland blackbird long lite sb
   - blackland blackbird machined ss
@@ -474,6 +484,7 @@ Blackland:
   - blackland blackbird standard sb
   - blackland blackbird std plate
   - blackland blackbird ti
+  - blackland blackbird ti - standard plate
   - blackland blackbird ti lite
   - blackland blackbird ti sb
   - blackland blackbird titanium
@@ -487,6 +498,7 @@ Blackland:
   - blackland razors batch 003 "alumibird"
   - blackland razors blackbird
   - blackland razors blackbird (lite)
+  - blackland razors blackbird (oc)
   - blackland razors blackbird (stainless)
   - blackland razors blackbird brass
   - blackland razors blackbird in brass
@@ -615,6 +627,7 @@ Blackland:
   - blackland vector oc
   - blackland vector sb
   - blackland vector ss
+  - blackland vector ss - la faulx hybrid
   - blackland vector stainless sb
   - blackland vector stainless steel
   - blackland vector ti
@@ -686,6 +699,7 @@ Böker:
   - boker 5/8
   - boker 5/8 pearl scale tang
   - boker 6/8 curly birch
+  - boker black amboina
   - boker damascus - magnetic steel - 6/8 square point
   - boker inox extra-full hollow 5/8
   - boker no.1056 - dreadnought point - full hollow - 5/8
@@ -777,6 +791,9 @@ Campobasso:
   - campobasso, 6/8 full hollow round point
   - campobasso, 6/8 full hollowxround point
   - campobasso, 6/8 hollow round point
+Cape:
+  Straight:
+  - cape 1372 13/16 half hollow
 Carbon:
   Cx:
   - carbon +
@@ -794,6 +811,7 @@ Carbon:
   - carbon cx 316l r1, ++ plate
   - carbon cx r1 316l
   - carbon cx-316l/web
+  - carbon cx-316l/web .88
   - carbon cx-ti .68mm
   - carbon razor - cx - 316l (+) baseplate
   - carbon razor - cx-316l
@@ -811,6 +829,7 @@ Carbon:
   - carbon shaving cx-316l
   - carbon shaving cx-brass ++
   - carbon shaving cx-cu (copper) ++
+  - carbon ss w/ original plate
   - carbon stainless steel
   - carbon stainless steel w/ original plate
   - carbon stainless steel with original plate
@@ -833,6 +852,7 @@ Cartridge/Disposable:
     - bic 1 blade disposable
     - bic disposable
     - bic metal
+    - bic metal disposable single blade
     - bic metal disposable single blade razor
     - bic metal single blade razor
     - bic sensitive
@@ -997,6 +1017,7 @@ Chip A Way:
   - chip-a-way razor - wood scales
   - chip-a-way w/ wood scales
   - chip-a-way with wood scales
+  - chip-a-way with wooden scales
   - chip-a-way wooden scales
 Chisel & Hound:
   Briar Brushworks Collab Slim:
@@ -1050,6 +1071,7 @@ Classic:
 Clauss:
   Straight:
   - clauss - 6/8
+  - clauss 6/8
   - clauss 6/8 full hollow round point
   - clauss barbers special 5/8
 Clix:
@@ -1112,11 +1134,15 @@ Dovo:
   - dovo 41 inox
   Bergischer Löwe:
   - dovo bergischer löwe
+  Bismarck:
+  - dovo bismarck pearl
   Carpe Diem:
   - dovo carpe diem
   Masters's:
   - dovo "master's" no. 117
   - dovo "masters" no. 117
+  - dovo master's no. 117
+  - dovo masters no. 117
   - dovo masters no. 117 - germany
   - dovo no. 117 "master's" - solingen
   Runde Sache:
@@ -1414,6 +1440,7 @@ Ever-Ready:
   - ever-ready - streamline ambassador
   - ever-ready -strwamline 1950s
   - ever-ready streamline
+  - ever-ready streamline gen 1
   - ever-ready streamline gen 2
   - ever-ready streamline gen2
   - ever-ready streamline jewel
@@ -1463,6 +1490,7 @@ Fatip:
   - fatip grande classic original nickel open comb
   - fatip grande classic original open comb nickel
   - fatip grande oc
+  - fatip grande oc copper
   - fatip grande open comb
   - fatip oc grande
   - fatip oc head on grande handle
@@ -1509,6 +1537,7 @@ Feather:
   - feather artist club dx
   - feather artist club dx shavette
   - feather artist club sr
+  - feather artist club sr - folding
   - feather artist club ss
   - feather artist club ss kamisori
   - feather artist club ss razor
@@ -1518,6 +1547,7 @@ Feather:
   - feather dx kamisori
   - feather dx with scales by long shaving
   - feather green handle kamisori
+  - feather professional artist club ss - scotch wood
   - feather shavette ac ss kamisori
   - feather shavette ss
   - feather shavette ss kami
@@ -1559,6 +1589,8 @@ Filarmonica:
   - filarmónica 14 doble temple (made in spain)
   - filarmónica 14 doble temple - teal scales
   - filarmónica 14 doble temple - white scales
+  - filarmónica 14 doble temple 15/16 hollow
+  - filarmónica 14 doble temple 8/8 hollow
   - filarmónica 14 sub cero
   - filarmónica doble temple 14
   - partially broken filarmónica doble temple n14
@@ -1602,6 +1634,7 @@ Frederick Reynolds:
   - frederick reynold - swayback
   - frederick reynolds "the celebrated" 4/8 hollow ground
   - frederick reynolds 13/16 fh
+  - frederick reynolds 13/16 rattler
   - frederick reynolds 6/8 wedge barber's notch
 Futur Clone:
   ? ''
@@ -1861,6 +1894,9 @@ Geo. Wostenholm & Son:
   - wostenholm & sons pipe razor 6/8 and joseph elliot 13/16
   - wostenholm original pipe razor, 6/8 hollow square point
   - wostenholm original pipe razor, 6/8 square point
+Gergely Horváth:
+  Straight:
+  - gergely horváth "tövisvirág" 9/8 half hollow
 Gibbs:
   no. 15/17:
   - gibbs - no. 17 adjustable (setting 1)
@@ -2261,6 +2297,7 @@ Gillette:
   - gillette slim adjustable (l4, 1966)
   - gillette slim adjustable - date code j3
   - gillette slim adjustable - h4
+  - gillette slim adjustable - prospector h3
   - gillette slim adjustable 1966
   - gillette slim adjustable 1966 set at 7
   - gillette slim adjustable aristocrat l3
@@ -2283,6 +2320,7 @@ Gillette:
   - gillette super slim twist
   - my birth year/qtr slim with a black super plat
   - qshave adjustable and gillette slim adjustable
+  - slim
   Super Adjustable:
   - 1968 super adjustable "super 109"(black beauty)
   - 1969-1975 super adjustable "super 109"(black beauty)
@@ -2432,6 +2470,7 @@ Gillette:
   - gillette 1953 superspeed
   - gillette 1954 flare tip
   - gillette 1954 super speed
+  - gillette 1954 super speed, gillette 1957 super speed, gillette 1966 slim
   - gillette 1958 tv special
   - gillette 1972 super speed s3
   - gillette 1975 super speed
@@ -2474,6 +2513,7 @@ Gillette:
   - gillette red tip
   - gillette red tip (1958, d1)
   - gillette red tip (us)
+  - gillette red tip a4
   - gillette red tip b3
   - gillette red tip c2
   - gillette red tip ss
@@ -2648,6 +2688,7 @@ Gillette:
   - gillette fat handle
   - gillette fat handle tech
   - gillette fat handle tech '46-50
+  - gillette fat handle tech - gold
   - gillette fat handle tech - pre war
   - gillette fat handle tech gold
   - gillette fb tech
@@ -2683,6 +2724,7 @@ Gillette:
   - gillette tech (user grade)
   - gillette tech (z-4)
   - gillette tech - ball end gold
+  - gillette tech - fat handle (~1940)
   - gillette tech - flat-bottom made in england - maggard blue anodized mr11
   - gillette tech - flat-bottom made in england - maggard blue anodized mrh11
   - gillette tech - gold
@@ -2696,6 +2738,7 @@ Gillette:
   - gillette tech ball-end
   - gillette tech english flat bottom
   - gillette tech fat handle
+  - gillette tech fat handle (~1940)
   - gillette tech head
   - gillette tech head on timeless ti crown handle
   - gillette tech late 60s sportsman version possibly made in england
@@ -2827,6 +2870,7 @@ Griffith:
     barber's notch on custom bone scales by griffith
 Griffon:
   Straight:
+  - griffon - carbo magnetic
   - griffon xx "carbo-magnetic 60" 5/8
   - straight griffon 01 germany
   - straight griffon 01 germany 6/8
@@ -2870,6 +2914,7 @@ Headblade:
 Hederi & Joseph:
   Straight:
   - hederi & joseph no. 750
+  - hederi & joseph no. 750 straight razor
 Heinrich Klein:
   Straight:
   - heinrich klein chronik 4/8
@@ -2908,6 +2953,7 @@ Henson:
   - henson - al13++
   - henson - mild
   - henson / dr. squatch al 13 +
+  - henson / squatch al 13 + (green)
   - henson a13 canada ed (+)
   - henson aggressive
   - henson al +
@@ -2953,6 +2999,7 @@ Henson:
   - henson al13 canada red anodized aluminum
   - henson al13 canada red edition
   - henson al13 canadian edition
+  - henson al13 double-edge
   - henson al13 medium
   - henson al13 medium - gray
   - henson al13 mild
@@ -3012,6 +3059,7 @@ Henson:
   - henson ti22 med
   - henson ti22 medium
   - henson ti22 mild
+  - henson ti22 mild (+) - 0.68 mm
   - henson ti22 w/stainless steel handle
   - henson ti22+
   - henson ti22+ mild
@@ -3041,6 +3089,7 @@ Hibbard Spencer Bartlett & Co:
   - hibbard-spencer straight
   - hibbard-spencer-bartlett no. 1815
   - hibbard-spencer-bartlett rev-o-noc
+  - hibbard-spencer-bartlett rev-o-noc no. 3045
 Hoffritz:
   Slant:
   - hoffritz - slant
@@ -3056,6 +3105,9 @@ Hone:
   15A:
   - hone - 15a
   - hone - type 15a
+Houken:
+  Straight:
+  - houken 66 deluxe 13/16 half hollow
 Iberia:
   '14':
   - iberia 14 7/8 full hollow square point
@@ -3103,9 +3155,11 @@ J.A. Henckels:
   - henckels - friodur 17
   - henckels 7/8" friodur french point
   - henckels friodur 11-v
+  - henckels friodur 14 15/16 hollow
   - henckels friodur 17 15/16
   - henckels friodur 17 15/16 with muninn woodworks scales
   - henckels friodur 17 15/16 with scales by muninn woodworks
+  - henckels friodur 17 7/8 half hollow
   - henckels friodur 451 no stain
   - henckels friodur 472
   - henckels friodur 472 13/16 full hollow on weru burl scales by muninn woodworks
@@ -3199,11 +3253,13 @@ J.R. Torrey Razor Co.:
   - j r torrey - worcester ma
   - j r torrey company
   - j r torrey company - "our 136"
+  - j r torrey razor co. - our 136
   - jr torrey - unnamed, hollow ground, 6/8"
   - straight jr torrey swedish frameback
   - straight jr torrey swedish frameback 6/8
   - the torrey razor co. - no.0146 5/8 - hollow grind / square point
   - the torrey razor co. no. 0146 - 5/8 square point
+  - the torrey razor company - barber notch
   - torrey razor co. 6/8 full hollow round point
 Jenes Razors:
   Straight:
@@ -3301,6 +3357,7 @@ Karve:
   - karve bison - edmonton
   - karve bison al
   - karve bison aluminum
+  - karve bison glacier - 0.71 mm
   - karve bison never alone edition
   - karve shaving - bison razor (matte black aluminum)
   - karve shaving co - bison (matte black aluminum)
@@ -3537,6 +3594,7 @@ Kobar:
   - kobar high class
   - kobar high class - thursday - 6/8 square point
   - kobar high class 5/8 full hallow (monday)
+  - kobar straight razor
 Консул (Konsul):
   Adjustable:
   - ussr консул (konsul) adjustable
@@ -3605,12 +3663,15 @@ Koraat:
   - koraat - 6/8 ebony
   - koraat - 8/8 near wedge spanish point
   - koraat - purist
+  - koraat 14 2.0 15/16 bellied full hollow
   - koraat 14-2.0 8/8" full hollow
   - koraat 6/8 dbeh spanish point
   - koraat 6/8" full hollow
   - koraat 7/8" near wedge spanish point
   - koraat chani
   - koraat mariko
+  - koraat purist
+  - koraat sheffield 15/16 half hollow
   - koraat sparschweinchen (7/8", "sheffield-style" full hollow, carbon steel)
 Korff & Honsberg:
   Straight:
@@ -3675,6 +3736,7 @@ Leaf:
   - leaf
   - leaf - razor
   - leaf - v1
+  - leaf - v2.1
   - leaf 3-blade
   - leaf razor
   - leaf razor v1 - rose gold
@@ -3745,6 +3807,7 @@ Maggard:
   - maggard razors - slant + mrt travel handle
   - maggard razors - slant + rr ufo handle
   - maggard razors - slant + ufo
+  - maggard razors slant
   - maggard razors slant head with mr14 matte gray
   - maggard slant
   - maggard slant on an mr14 handle
@@ -3868,6 +3931,7 @@ Merkur:
   34C:
   - 34c
   - adams/merkur open comb
+  - gillette 1966 slim, merkur 34c
   - hd
   - mekur 34c
   - mercer 34c
@@ -3911,6 +3975,7 @@ Merkur:
   '510':
   - merkur - 510c
   - merkur - progress 510
+  - merkur 510c
   - merkur progress 510
   - sherwood 5100 - gillette super adjustable
   Futur:
@@ -4020,12 +4085,14 @@ Mühle:
   - mühle- r41
   R89:
   - muhle r89
+  - muhle r89 black chrome
   - muhle r89 rosegold
   - muhle r89 se 80th anniversary
   - muhle r89 stainless, 80th anniversary
   - muhle r89 stainless, 80th anniversary, tortoise
   - mühle - r89
   - mühle -r89
+  - mühle classic
   - mühle r89
   - mühle r89 jet dlc
   - mühle- r89
@@ -4052,6 +4119,9 @@ Mühle:
   - mühle rocca r95
   - mühle rocca r96
   - mühle- rocca r94
+National:
+  Straight:
+  - national 567 13/16 half hollow
 New Brand:
   New Model:
   - non-existent pattern
@@ -4120,6 +4190,7 @@ OneBlade:
 Osgar:
   Straight:
   - osgar no. 1547
+  - osgar no. 1547 straight razor
 Other DE:
   ? ''
   : - 3-piece generic safety razor
@@ -4130,8 +4201,10 @@ Other DE:
     - unbranded oc
 Other DE Clone:
   ? ''
-  : - aliexpress henson clone
+  : - al13 clone
+    - aliexpress henson clone
     - captured ring woodwork 34c clone - mahogany handle
+    - clone henson ss-13
     - de89 clone
     - generic 3-piece merkur 34 style
     - henson - clone fm aliexpress
@@ -4496,6 +4569,9 @@ Pearl:
   - pearl - slant
   OC:
   - pearl oc
+Pechika:
+  Straight:
+  - pechika 55 13/16 half hollow
 Peneuf:
   Safety Razor:
   - peneuf - blue falcon
@@ -4548,6 +4624,7 @@ Puma:
   - puma 89 puma special 11/16 full hollow square point
   Straight:
   - puma 76 - solingen - 13/16 half hollow
+  - puma no. 68 - inox special
   - puma no.222 puma-silber 5/8
   - puma straight
 Qiangren:
@@ -4586,6 +4663,7 @@ Raido Star:
   - raido star kami, 8/8 western grind full hollow (on loan)
   - raido star kamisori 8/8, full hollow barber's notch
   - raido_star kasva 9/8 bellied hollow
+  - roman kamlash "classic w&b" 10/8 full hollow
   - roman kamlash "sabre" 9/8 half hollow
   - roman kamlash avalon 8/8 bellied hollow
 Ralf Aust:
@@ -4712,8 +4790,10 @@ RazoRock:
   - razorock - gamechanger .84oc
   - razorock .67 game changer 0.67
   - razorock .84 gamechanger
+  - razorock ame changer 84 sb
   - razorock game change 0.84
   - razorock game changer
+  - razorock game changer (.84p)
   - razorock game changer - .84 oc
   - razorock game changer .68
   - razorock game changer .68 jaws (face) + leaf (2 blade for the dome)
@@ -4854,6 +4934,7 @@ RazoRock:
   - razorock hawk
   - razorock hawk (standard plate)
   - razorock hawk (v3)
+  - razorock hawk a
   - razorock hawk a plate
   - razorock hawk aluminum
   - razorock hawk dlc
@@ -4899,6 +4980,7 @@ RazoRock:
   - razorock al lupo
   - razorock lupo
   - razorock lupo - aluminium - silver
+  - razorock lupo . 58
   - razorock lupo .58
   - razorock lupo .72
   - razorock lupo .72 (face) + leaf (2 blades for the dome)
@@ -5066,6 +5148,7 @@ Rich. Witte:
 RigaRazor:
   Straight:
   - 8/8" riga razor french point
+  - andrej martinovs rigarazor 8/8 quarter hollow
   - riga 8/8"
   - rigarazor 7/8 near wedge
 Rimei:
@@ -5176,6 +5259,8 @@ Rockwell:
   - rockwell 6s - r6
   - rockwell 6s 4 plate
   - rockwell 6s @ r4 & r2
+  - rockwell 6s adjustable
+  - rockwell 6s matte stainless steel safety razor
   - rockwell 6s plate 6
   - rockwell 6s r3
   - rockwell 6s r4
@@ -5263,6 +5348,12 @@ Rubin:
   '1':
   - rubin-1 ruby adjustable
   - рубин
+Ryūichi Saitō:
+  SK2:
+  - ryūichi saitō sk2 7/8 bellied hollow
+  - saito sk式 2
+  SK3:
+  - ryūichi saitō sk3 13/16 quarter hollow
 Saiver:
   DE:
   - sayver -
@@ -5364,6 +5455,8 @@ Schick:
   - schick type i1
   - schick type l
   - schick type l1
+  - schlick type g6
+  - schlick type l1
   - shick injector
   - shick injector paul revere with shick blades
   - shick injector type i
@@ -5566,6 +5659,7 @@ Sun Moon:
   - sun & moon - green goblin
   - sun & moon - green goblin - 11/16
   - sun & moon green goblin
+  - sun & moon razors - green goblin
   - sun moon "green goblin"
   - sun moon razor - green goblin
 Supply:
@@ -5588,6 +5682,9 @@ Tanifuji:
   Kintaka:
   - kintaka made by tanifuji
   Straight:
+  - japanese tanifuji tsu-shimizu
+  - tanifuji fukutarō ba'ba 1072 13/16 hollow
+  - tanifuji fukutarō robuso 216 13/16 half hollow
   - tanifuji spalding 0411 6/8" full hollow
 Tatara:
   Amakuni:
@@ -5643,6 +5740,7 @@ Tatara:
   Muramasa:
   - tatara - muramasa
   - tatara - muramasa adjustable
+  - tatara - muramasa adjustable (setting 1)
   - tatara - muramasa adjustable (setting 1.5)
   - tatara - muramasa adjustable (setting 2)
   - tatara - muramasa adjustable (setting 5)
@@ -5915,6 +6013,9 @@ Utica Knife & Razor Co.:
   - utica drop forge & tool bo-ra-sic
   - utica drop forge bo-ra-sic
   - utica knife & razor co. "red point"
+Valentini Garage Works:
+  Straight:
+  - valentini garage works - bull nose 11/8
 Valet:
   Autostrop:
   - valet - autostrop
@@ -5924,6 +6025,7 @@ Valet:
   - valet autostrop razor vb1
   - valet autostrop vc3
   - valet vc3 (1935-40)
+  - valet- vc 3 1935- 40
 Van Der Hagen:
   Razor:
   - van der hagen
@@ -6064,6 +6166,7 @@ Wade & Butcher:
   - wade & butcher rattler
   - wade & butcher rattler - horn scales
   - wade & butcher small hollow
+  - wade & butcher smiling rattler
   - wade & butcher special - bolsters
   - wade & butcher straight
   - wade & butcher straight - 5/8 bow razor
@@ -6229,18 +6332,22 @@ Wilkinson Sword:
   - wilkinson sword tto
 Wolfman:
   Guerilla:
+  - guerilla - 0.69mm sage (2026 lg prize)
   - guerilla razors - titanium
   - guerilla razors titanium
   - guerilla razors titanium .84 solid bar
+  - guerilla sage (2026 lg prize) - 0.69mm
   - guerilla titanium
   - guerrilla - titanium - .54 safety bar
   - guerrilla .99 on loan from u/joboozerum
+  - guerrilla aluminum razor with the .69 oc
   - guerrilla aluminum razor with the .84 sb
   - guerrilla bronze sp .99
   - guerrilla razors .99
   - guerrilla razors bronze .84 sb
   - guerrilla razors bronze .99 sb
   - guerrilla razors camo brown .99 gap
+  - guerrilla razors chartreuse anodized aluminum 0.99
   - guerrilla razors stainless steel .69 gap
   - guerrilla razors titanium .84 solid bar
   - guerrilla razors titanium .84mm sb
@@ -6295,6 +6402,8 @@ Wolfman:
   - j33p's - wolfman
   - j33p's wolfman
   - j33p's wolfman - wr2 .95
+  - wolfman - 0.95 plate
+  - wolfman - 1.25 plate
   - wolfman - aluminum w2 .68 dc
   - wolfman - aluminum wr2 - .95
   - wolfman - aluminum wr2 - .95mm
@@ -6546,6 +6655,8 @@ Yates:
   Winning:
   - wet shaving club - winning razor
   - wsc - winning razor mk1, mirror polished
+  - yates precision manufacturing - winning stainless steel
+  - yates precision manufacturing winning
   - yates winning
   - yates winning razor w/ astra sp
   - yates winning ti

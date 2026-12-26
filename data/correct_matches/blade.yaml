@@ -143,6 +143,7 @@ AC:
     - kai captain mild
     - kai captain titan mild
     - kai captain titan mild (ac)
+    - kai captain titan mild (pink)
     - kai captain titan mild ac
     - kai captain titan mild mg
     - kai captain titan mild pink
@@ -228,6 +229,8 @@ DE:
     - 7 o'clock sharpedge - yellow
     - 7 o'clock sharpedge yellow
     - 7 o'clock yellow
+    - 7 o'clock yellow sharpedge
+    - 7 o'clock yellow/sharpedge
     - 7'o clock - yellow
     - gilette - 7 o'clock sharpedge
     - gilette 7 o'clock - sharpedge (yellow)
@@ -316,7 +319,10 @@ DE:
     - gillette 7 o'clock sp
     - gillette 7 o'clock super platinum
     - gillette 7 o'clock super platinum (black)
+    - gillette 7 o'clock super platinum (black) - 1st 3 pass shave
+    - gillette 7 o'clock super platinum (black) - 2nd 3 pass shave
     - gillette 7 o'clock super platinum (black) - 3rd and final 2 pass shave
+    - gillette 7 o'clock super platinum (black) - 3rd and final 3 pass shave
     - gillette 7 o'clock super platinum black
     - gillette 7 o'clock super platinum black - 1st 2 pass shave
     - gillette 7 o'clock super platinum black - 2nd 2 pass shave
@@ -367,6 +373,7 @@ DE:
     - gillette 7 o'clock stainless (green)
     - gillette 7 o'clock stainless green
     - gillette 7 o'clock stainless steel (green)
+    - gillette 7 o'clock stainless steel (green) - 2nd and final two pass shave
     - gillette 7 o'clock super stainless
     - gillette 7 o'clock super stainless (green)
     - gillette 7 o'clock super stainless (green), de
@@ -469,6 +476,7 @@ DE:
     - astra superior platinum - russia
     - astra superior platinum double edge
     - astra superior platinum double edge (first use)
+    - astra superior platinum double edge blade
     - astra superior platinum green
     - astra superior platinum green - 1st 2 pass shave
     - astra superior platinum green- 2nd 2 pass shave
@@ -503,6 +511,7 @@ DE:
     - astra superior stainless (blue)
     - astra superior stainless (who cares?)
     - astra superior stainless blue
+    - astra superior stainless, vintage
     - blue astra
     - gillette astra stainless
     - gillette astra stainless blue
@@ -532,6 +541,7 @@ DE:
     - bic astor
     - bic astor stainless
     - bic astor stainless steel
+    - gillette platinum ~~ bic astor
     Chrome Platinum:
     - bic
     - bic - chrome
@@ -640,6 +650,7 @@ DE:
     - derby premium
     Super Stainless:
     - derby ss
+    - derby super stainless
   Dorco:
     Prime Platinum:
     - dorco - prime
@@ -676,6 +687,9 @@ DE:
     - dorco - titan
     - dorco titan
     - dorco titan (uncoated)
+  Dovo:
+    Super Platinum:
+    - dovo super platinum
   Eddison:
     Stainless:
     - eddison stainless
@@ -687,6 +701,7 @@ DE:
     - euromax
     Platinum Coated:
     - euromax - platinum coated double edge
+    - euromax platinum
   Eversharp:
     Blue Thin:
     - eversharp blue thin
@@ -829,6 +844,8 @@ DE:
     - gillette nacet (very old)
     - gillette nacet - 1st 2 pass shave
     - gillette nacet - 1st 3 pass shave
+    - gillette nacet - 2nd 3 pass shave
+    - gillette nacet - 3rd 3 pass shave - still smooth, going for four
     - gillette nacet - second use
     - gillette nacet .68
     - gillette nacet 30
@@ -897,6 +914,7 @@ DE:
     - gillette 'swede' platinum
     - gillette - platinum
     - gillette - platinum (half in kamisori new, whole in overlander new)
+    - gillette - platinum - ss de blade
     - gillette platinum
     - gillette platinum (1 of 14)
     - gillette platinum (20+)
@@ -980,6 +998,9 @@ DE:
     - gillette - super blue
     - gillette super blue
     - gillette super blue (3 or 4 ?)
+    - gillette super blue - 1st 3 pass shave
+    - gillette super blue - 2nd 3 pass shave
+    - gillette super blue - 3rd and final 3 pass shave
     Super Silver:
     - english gillette super silver 1980
     - gillette super silver
@@ -1036,6 +1057,7 @@ DE:
     - winner by gillette - 1st 3 pass shave
     - winner by gillette - 2nd 3 pass shave
     - winner by gillette - 2nd and final 2 pass shave
+    - winner by gillette - 3rd and final 3 pass shave
     Winner Platinum:
     - gillette - winner platinum
     - gillette - winner platinum 2
@@ -1128,6 +1150,7 @@ DE:
   Leaf:
     Super Platinum:
     - leaf - super platinum
+    - 'leaf: treet new'
   Leningrad:
     DE:
     - ленинград
@@ -1158,6 +1181,7 @@ DE:
     - lord platinum class
     - lord platinum super stainless
     Super Chrome:
+    - lord - super chrome
     - lord chrome
     - lord super chrome
     Super Stainless:
@@ -1189,13 +1213,19 @@ DE:
     Super Platinum:
     - merkur
     - merkur super platinum
+    - merkur super platinum - 1st 3 pass shave
     - merkur super platinum - 1st two pass shave
+    - merkur super platinum - 2nd 3 pass shave
     - merkur super platinum - 2nd two pass shave
+    - merkur super platinum - 3rd and final 3 pass shave
   Ming Shi:
     Super White:
     - ming shi super white
   Mühle:
-    Traditional:
+    K1:
+    - muhle k 1 - 1st 3 pass shave
+    - muhle k 1 - 2nd 3 pass shave
+    - muhle k 1 - 3rd and final 3 pass shave
     - muhle stainless
     - muhle stainless steel
     - mühle
@@ -1220,6 +1250,8 @@ DE:
     - paa platinum strangelet
     - paa platinum strangelet super sharp
     - phoenix artisan accoutrements platinum strangelet super sharp
+    - phoenix artisian accoutrements platinum strangelet super sharp
+    - platinum strangelet super sharps
   Parker:
     Premium Platinum:
     - parker
@@ -1267,6 +1299,7 @@ DE:
     - personna gem diamondglide
     - personna gem double edge
     - personna gem hi stainless - 1st 2 pass shave
+    - personna gem hi stainless diamond glide - 1st 3 pass shave
     - personna gem pdg
     - personna gem plat diamond glide
     - personna gem platinum diamond glide
@@ -1277,6 +1310,7 @@ DE:
     - personna gem stainless platinum diamond glide
     - personna gen diamond glide
     - personna gpdg
+    - personna gpdg bic chrome
     - personna pdg
     - personna platinum diamond glide
     - personna platinum diamond glide gem de
@@ -1350,6 +1384,9 @@ DE:
     - personna platinum (israeli red)
     - personna platinum (isreali red)
     - personna platinum -
+    - personna platinum - 1st 3 pass shave
+    - personna platinum - 3rd 3 pass shave
+    - personna platinum - 4th and final 3 pass shave
     - personna platinum blue box
     - personna platinum chrome
     - personna platinum chrome - 4th 2 pass shave
@@ -1357,6 +1394,7 @@ DE:
     - personna platinum chrome/german red
     - personna platinum/israeli red
     - personna red
+    - personna red - platinum chrome
     - super platinum (israel)
     Red Stainless:
     - personna red stainless steel
@@ -1560,6 +1598,7 @@ DE:
     - lord silver star - stainless
     - silver star
     - silver star - super stainless steel
+    - silver star stainless
     - silver star super stainless
   Silvermax:
     Cryo Sputtered Platinum:
@@ -1614,6 +1653,7 @@ DE:
     - supermax green
   Tatara:
     DE:
+    - tatara
     - tatara - platinum
     - tatara - stainless
     - tatara de
@@ -1662,6 +1702,8 @@ DE:
     - topaz - stainless
     - topaz stainless
   Treet:
+    7 Days:
+    - treet 7 days
     Black Beauty:
     - black beauty
     - treet - the black beauty
@@ -1691,7 +1733,6 @@ DE:
     - treet new edge
     - treet new edge carbon
     New Steel:
-    - 'leaf: treet new'
     - treet - new steel
     - treet new
     Platinum:
@@ -1703,6 +1744,7 @@ DE:
     - treet platinum - 2nd and final 2 pass shave
     - treet platinum se
     - treet platinum super stainless
+    - treet platinum super stainless steel
     - treet platinum, first shave
     - treet platinum, second shave
     - treet platinum, third and final shave
@@ -1788,8 +1830,6 @@ DE:
     - wilkenson sword
     - wilkerson sword
     - wilkinson
-    - wilkinson - stainless super sword edge
-    - wilkinson - super sword edge
     - wilkinson - sword
     - wilkinson classic
     - wilkinson classic - 1st 2 pass shave
@@ -1798,13 +1838,13 @@ DE:
     - wilkinson classic - 4th and final 2 pass shave
     - wilkinson classic, final shave
     - wilkinson india
-    - wilkinson super sword edge
     - wilkinson swoard
     - wilkinson sword
     - wilkinson sword (german)
     - wilkinson sword (target)
     - wilkinson sword - (germany - 4)
     - wilkinson sword - 1st 3 pass shave
+    - wilkinson sword - 2nd 3 pass shave
     - wilkinson sword - 3rd and final 2 pass shave
     - wilkinson sword - germany
     - wilkinson sword 2
@@ -1820,13 +1860,16 @@ DE:
     - wilkinson sword classic - 3rd and final 2 pass shave
     - wilkinson sword classic - 4th and final 2 pass shave
     - wilkinson sword germany
-    - wilkinson sword stainless super sword edge
     - wilkinson sword, germany
     - wilkinson sword- original (german)
     Light Brigade:
     - wilkinson sword light brigade
     Super Sword Edge:
+    - wilkinson - stainless super sword edge
+    - wilkinson - super sword edge
     - wilkinson - sword edge
+    - wilkinson super sword edge
+    - wilkinson sword stainless super sword edge
   Willy's:
     Premium:
     - willy's
@@ -1870,6 +1913,7 @@ DE:
 FHS:
   Feather:
     FHS-1:
+    - feather - fh s-10
     - feather - fhs 10 hi stainless
     - feather asd-10
     - feather fhs 10 hi stainless
@@ -1907,6 +1951,8 @@ GEM:
     - accutec - pro se (aka gem ptfe)
     - accutec - pro single edge
     - accutec accuforge gem microcoat
+    - accutec accutec pro premium coated stainless steel single edge
+    - accutec accutec pro premium gem single edge blade (ptfe-coated stainless steel)
     - accutec gem
     - accutec gem - kodiak shaving
     - accutec pro
@@ -2139,6 +2185,7 @@ Injector:
     - schick - chinese schick plus
     - schick - injector
     - schick - injector blade
+    - schick chick
     - 'schick cn #2'
     - schick injector
     - schick injector (se)
