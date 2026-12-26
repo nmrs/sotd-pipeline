@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -14,6 +15,8 @@ from sotd.cli_utils.date_span import iter_months, parse_ym
 
 KEEP_TYPES = frozenset({"new_scent", "new_pattern"})
 SKIP_STATUSES = frozenset({"accepted", "rejected"})
+# Evidence lines look like: comment abc123: 'original text'
+EVIDENCE_TEXT = re.compile(r"^comment \S+: '(.*)'$")
 
 
 def filter_soap_proposals(proposals: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -42,25 +45,39 @@ def build_catalog_fragment(proposals: list[dict[str, Any]]) -> dict[str, Any]:
         Brand:
           scents:
             Scent:
+              entries:
+              - original user text
+              sources:
+              - https://...
               patterns:
               - ...
+
+    ``entries`` and ``sources`` are omitted when the proposals carry none.
     """
-    # brand -> scent -> ordered unique patterns
-    grouped: dict[str, dict[str, list[str]]] = {}
+    # brand -> scent -> key -> ordered unique values
+    grouped: dict[str, dict[str, dict[str, list[str]]]] = {}
     for prop in proposals:
         brand = (prop.get("brand") or "").strip()
         scent = (prop.get("model") or "").strip()
         pattern = (prop.get("suggested_pattern") or "").strip()
         scent_map = grouped.setdefault(brand, {})
-        patterns = scent_map.setdefault(scent, [])
-        if pattern not in patterns:
-            patterns.append(pattern)
+        lists = scent_map.setdefault(scent, {"entries": [], "sources": [], "patterns": []})
+        matches = (EVIDENCE_TEXT.match(str(line)) for line in prop.get("evidence") or [])
+        source = (prop.get("source_url") or "").strip()
+        for key, values in (
+            ("entries", [m.group(1) for m in matches if m]),
+            ("sources", [source] if source else []),
+            ("patterns", [pattern]),
+        ):
+            for value in values:
+                if value not in lists[key]:
+                    lists[key].append(value)
 
     fragment: dict[str, Any] = {}
     for brand in sorted(grouped):
         scents_out: dict[str, Any] = {}
         for scent in sorted(grouped[brand]):
-            scents_out[scent] = {"patterns": grouped[brand][scent]}
+            scents_out[scent] = {k: v for k, v in grouped[brand][scent].items() if v}
         fragment[brand] = {"scents": scents_out}
     return fragment
 

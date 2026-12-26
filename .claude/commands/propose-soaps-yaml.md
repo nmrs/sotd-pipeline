@@ -27,6 +27,9 @@ python -m sotd.match.tools.proposed_soaps_to_yaml --range {START}:{END} [--force
 # → data/proposed/soaps.yaml (merged across months)
 ```
 
+Each scent lists `entries` (the users' original text), `sources` (the proposal's web links, not
+re-checked by the converter) and `patterns`.
+
 3. Print the CLI stdout (output path + counts).
 4. Remind the user: review the written YAML, then copy accepted brands/scents into `data/soaps.yaml`.
 

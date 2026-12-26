@@ -130,6 +130,24 @@ class TestBuildCatalogFragment:
         assert "patterns" not in fragment["Stirling Soap Co."]
         assert fragment["Stirling Soap Co."]["scents"]["Lampassas"]["patterns"] == ["lampassas"]
 
+    def test_includes_entries_and_sources_before_patterns(self) -> None:
+        first = _proposal()
+        first["evidence"] = ["comment a: 'Noble Otter - Neon Sun'"]
+        first["source_url"] = "https://example.com/one"
+        second = _proposal(pattern="noble.*neon")
+        second["evidence"] = [
+            "comment b: 'Noble Otter - Neon Sun'",
+            "comment c: 'NO - Neon Sun's Soap'",
+        ]
+        second["source_url"] = "https://example.com/two"
+
+        fragment = build_catalog_fragment([first, second, dict(first)])
+
+        scent = fragment["Noble Otter"]["scents"]["Neon Sun"]
+        assert list(scent) == ["entries", "sources", "patterns"]
+        assert scent["entries"] == ["Noble Otter - Neon Sun", "NO - Neon Sun's Soap"]
+        assert scent["sources"] == ["https://example.com/one", "https://example.com/two"]
+
 
 class TestConvertProposedFile:
     def test_writes_yaml_and_skips_actioned(self, tmp_path: Path) -> None:
