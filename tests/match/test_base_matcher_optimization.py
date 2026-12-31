@@ -44,34 +44,6 @@ class TestBaseMatcherOptimization:
         assert matcher._catalog_patterns is not None
         assert isinstance(patterns, list)
 
-    def test_compiled_patterns_caching(self):
-        """Test that compiled patterns are cached."""
-        # Create a mock catalog path
-        catalog_path = Path("data/razors.yaml")
-
-        # Create BaseMatcher instance
-        matcher = BaseMatcher(catalog_path, "razor")
-
-        # Initially, no compiled patterns
-        assert len(matcher._compiled_patterns) == 0
-
-        # Get a compiled pattern
-        pattern1 = matcher._get_compiled_pattern("test.*pattern")
-        assert pattern1 is not None
-
-        # Should be cached
-        assert len(matcher._compiled_patterns) == 1
-        assert "test.*pattern" in matcher._compiled_patterns
-
-        # Getting the same pattern again should return the cached version
-        pattern2 = matcher._get_compiled_pattern("test.*pattern")
-        assert pattern1 is pattern2  # Same object reference
-
-        # Invalid pattern should return None and not be cached
-        invalid_pattern = matcher._get_compiled_pattern("invalid[pattern")
-        assert invalid_pattern is None
-        assert "invalid[pattern" not in matcher._compiled_patterns
-
     def test_clear_caches(self):
         """Test that clear_caches() resets all caches."""
         # Create a mock catalog path
@@ -83,12 +55,10 @@ class TestBaseMatcherOptimization:
         # Populate caches
         matcher._get_correct_matches_lookup()
         matcher._get_catalog_patterns()
-        matcher._get_compiled_pattern("test.*pattern")
 
         # Verify caches are populated
         assert matcher._correct_matches_lookup is not None
         assert matcher._catalog_patterns is not None
-        assert len(matcher._compiled_patterns) > 0
 
         # Clear caches
         matcher.clear_caches()
@@ -96,7 +66,6 @@ class TestBaseMatcherOptimization:
         # Verify caches are cleared
         assert matcher._correct_matches_lookup is None
         assert matcher._catalog_patterns is None
-        assert len(matcher._compiled_patterns) == 0
 
     def test_o1_lookup_performance(self):
         """Test that correct matches lookup is O(1) instead of O(n×m×p)."""

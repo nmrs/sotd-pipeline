@@ -1,4 +1,3 @@
-import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -38,7 +37,6 @@ class BaseMatcher:
         # Lazy-loaded caches for performance optimization
         self._correct_matches_lookup: Optional[Dict[str, Dict[str, Any]]] = None
         self._catalog_patterns: Optional[List[Dict[str, Any]]] = None
-        self._compiled_patterns: Dict[str, Any] = {}  # Pattern -> compiled regex
 
     def _load_catalog(self) -> dict:
         # Use global cache to avoid repeated YAML loads
@@ -194,16 +192,6 @@ class BaseMatcher:
             self._catalog_patterns = self._extract_patterns_from_catalog()
         return self._catalog_patterns
 
-    def _get_compiled_pattern(self, pattern_text: str) -> Optional[Any]:
-        """Get or create a compiled regex pattern."""
-        if pattern_text not in self._compiled_patterns:
-            try:
-                self._compiled_patterns[pattern_text] = re.compile(pattern_text, re.IGNORECASE)
-            except re.error:
-                # Skip invalid patterns
-                return None
-        return self._compiled_patterns[pattern_text]
-
     def _check_correct_matches(self, value: str) -> Optional[Dict[str, Any]]:
         # Use pre-normalized text from extraction
         if not value or not self.correct_matches:
@@ -260,7 +248,6 @@ class BaseMatcher:
         """Clear all caches (useful for testing or when files are updated)."""
         self._correct_matches_lookup = None
         self._catalog_patterns = None
-        self._compiled_patterns.clear()
 
     def match(
         self, value: str, original: str | None = None, bypass_correct_matches: bool = False
