@@ -353,9 +353,7 @@ def fetch_top_level_comments(submission: Submission) -> List[Comment]:
 def fetch_top_level_comments_parallel(
     submissions: Sequence[Submission],
     max_workers: int = 3,
-    chunk_size: int = 1,
     timeout: float = 30,
-    adaptive_workers: bool = False,
     fallback_to_sequential: bool = True,
     return_metrics: bool = False,
 ) -> List[List[Comment]] | tuple[List[List[Comment]], dict]:
@@ -364,11 +362,9 @@ def fetch_top_level_comments_parallel(
     Args:
         submissions: List of Reddit submissions to fetch comments for
         max_workers: Maximum number of worker threads (default: 3)
-        chunk_size: Number of submissions per worker chunk (default: 1)
         timeout: Timeout in seconds for each submission's fetch (default: 30).
             This is a per-future wait, NOT a budget for the whole batch — the
             batch always runs to completion and completed work is retained.
-        adaptive_workers: Whether to adjust worker count based on rate limits
         fallback_to_sequential: Whether to fall back to sequential processing if parallel fails
         return_metrics: Whether to return performance metrics along with results
 
@@ -433,16 +429,6 @@ def fetch_top_level_comments_parallel(
             return sequential_results
         else:
             raise ValueError("max_workers must be > 0 when fallback_to_sequential=False")
-
-    # Adjust worker count based on rate limit frequency if adaptive
-    if adaptive_workers and rate_limit_hits > 0:
-        # Reduce workers if we're hitting rate limits
-        adjusted_workers = max(1, max_workers - min(rate_limit_hits, max_workers - 1))
-        if adjusted_workers != max_workers:
-            logger.info(
-                f"Adjusting workers from {max_workers} to {adjusted_workers} due to rate limits"
-            )
-            max_workers = adjusted_workers
 
     # Process submissions in parallel
     parallel_results: List[Optional[List[Comment]]] = [None] * len(
