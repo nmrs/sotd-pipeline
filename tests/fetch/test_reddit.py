@@ -1,6 +1,5 @@
 """Comprehensive tests for reddit.py module."""
 
-import os
 import re
 import time
 from unittest.mock import Mock, patch
@@ -11,7 +10,6 @@ from praw.models import Submission
 from prawcore.exceptions import Forbidden, RequestException, ResponseException, TooManyRequests
 
 from sotd.fetch.reddit import (
-    _require_env,
     fetch_top_level_comments,
     filter_valid_threads,
     get_reddit,
@@ -759,30 +757,6 @@ class TestEnhancedRateLimitDetection:
 
         # Test that metrics are available for fetch phase output
         # This will be implemented in the actual code
-
-
-# --------------------------------------------------------------------------- #
-# Environment variable tests                                                   #
-# --------------------------------------------------------------------------- #
-def test_require_env_success():
-    """_require_env should return value when environment variable exists."""
-    with patch.dict(os.environ, {"TEST_VAR": "test_value"}):
-        result = _require_env("TEST_VAR")
-        assert result == "test_value"
-
-
-def test_require_env_missing():
-    """_require_env should raise RuntimeError when environment variable is missing."""
-    with patch.dict(os.environ, {}, clear=True):
-        with pytest.raises(RuntimeError, match="Missing environment variable: MISSING_VAR"):
-            _require_env("MISSING_VAR")
-
-
-def test_require_env_empty():
-    """_require_env should raise RuntimeError when environment variable is empty."""
-    with patch.dict(os.environ, {"EMPTY_VAR": ""}):
-        with pytest.raises(RuntimeError, match="Missing environment variable: EMPTY_VAR"):
-            _require_env("EMPTY_VAR")
 
 
 # --------------------------------------------------------------------------- #

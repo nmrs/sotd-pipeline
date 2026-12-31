@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import calendar
 import logging
-import os
 import time
 from datetime import date as _date
 from pathlib import Path
@@ -96,14 +95,6 @@ def safe_call(fn, *args, **kwargs):  # type: ignore[no-untyped-def]
         except (ConnectionError, RuntimeError, RequestException, NotFound, ValueError) as exc:
             logger.warning(f"Reddit API error: {exc}")
             return None
-
-
-# --------------------------------------------------------------------------- #
-def _require_env(key: str) -> str:
-    val = os.getenv(key)
-    if not val:
-        raise RuntimeError(f"Missing environment variable: {key}")
-    return val
 
 
 def get_reddit() -> praw.Reddit:  # noqa: D401
