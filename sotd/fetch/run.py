@@ -86,7 +86,12 @@ def _process_month(
     # gets its own include/exclude overrides (not the repo's data/ copy).
     override_path = get_default_override_path(args.data_dir)
     threads = search_threads(
-        "wetshaving", year, month, debug=args.debug, override_path=override_path
+        "wetshaving",
+        year,
+        month,
+        debug=args.debug,
+        override_path=override_path,
+        reddit=reddit,
     )
 
     if args.debug:

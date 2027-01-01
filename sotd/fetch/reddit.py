@@ -125,8 +125,12 @@ def search_threads(
     *,
     debug: bool = False,
     override_path: Optional[Path] = None,
+    reddit: Optional["praw.Reddit"] = None,
 ) -> List[Submission]:
-    reddit = get_reddit()
+    # Use the caller's instance when one is passed (the fetch run builds one
+    # per run); otherwise build a fresh one, as direct callers expect.
+    if reddit is None:
+        reddit = get_reddit()
     subreddit = reddit.subreddit(subreddit_name)
 
     month_abbr = calendar.month_abbr[month].lower()

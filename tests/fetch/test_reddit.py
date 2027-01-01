@@ -1120,6 +1120,32 @@ def test_search_threads_complete_month_runs_no_day_queries():
     ]
 
 
+def test_search_threads_uses_passed_reddit_instance():
+    """A reddit instance passed to search_threads is used; no fresh one is built.
+
+    Survey #29(b): the fetch run builds one PRAW instance per run and hands
+    it to _process_month, so search_threads must use it instead of calling
+    get_reddit() again per month.
+    """
+    submissions = [
+        MockSubmission("s1", "SOTD Thread May 01, 2025"),
+        MockSubmission("s2", "SOTD Thread May 02, 2025"),
+    ]
+
+    mock_subreddit = MockSubreddit(submissions)
+    mock_reddit = MockReddit(mock_subreddit)
+
+    with patch(
+        "sotd.fetch.reddit.get_reddit",
+        side_effect=AssertionError("get_reddit must not be called"),
+    ):
+        result = search_threads("wetshaving", 2025, 5, reddit=mock_reddit)
+
+    assert len(result) == 2
+    assert result[0].id == "s1"
+    assert result[1].id == "s2"
+
+
 def test_search_threads_reddit_api_error():
     """search_threads should handle Reddit API errors appropriately."""
     mock_subreddit = Mock()

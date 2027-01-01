@@ -190,6 +190,26 @@ def test_process_month_basic_flow(
 
 
 @patch("sotd.fetch.run.search_threads")
+def test_process_month_passes_reddit_to_search_threads(
+    mock_search,
+    mock_args,  # pylint: disable=redefined-outer-name
+):
+    """_process_month must hand its reddit instance to search_threads.
+
+    Survey #29(b): main() builds one PRAW instance per run; _process_month
+    accepted it but never used it, and search_threads built a fresh one per
+    month instead.
+    """
+    mock_search.return_value = []
+    sentinel = Mock()
+
+    _process_month(2025, 5, mock_args, reddit=sentinel)
+
+    mock_search.assert_called_once()
+    assert mock_search.call_args.kwargs["reddit"] is sentinel
+
+
+@patch("sotd.fetch.run.search_threads")
 def test_process_month_no_threads_found(
     mock_search,
     mock_args,  # pylint: disable=redefined-outer-name
@@ -485,6 +505,38 @@ def test_main_no_missing_days_warning(mock_process, mock_get_reddit, capsys):
     assert (
         "[INFO] SOTD fetch complete for 2025-05: 0 threads, 0 comments, 31 missing days" in output
     )
+
+
+@patch("sotd.fetch.reddit.process_thread_overrides", return_value=[])
+@patch(
+    "sotd.fetch.reddit.get_reddit",
+    side_effect=AssertionError("search_threads must not build its own instance"),
+)
+@patch("sotd.fetch.run.get_reddit")
+def test_main_builds_one_reddit_instance_for_all_months(
+    mock_run_get_reddit,
+    _mock_reddit_get_reddit,  # noqa: ARG001 - asserting it is never called
+    _mock_overrides,  # noqa: ARG001 - no override includes to resolve
+):
+    """main() builds one PRAW instance per run and every month's search uses it.
+
+    Survey #29(b): before the fix, main()'s instance was constructed and
+    discarded while search_threads built a fresh one per month.
+    """
+    main_mock = Mock()
+    empty_sub = Mock()
+    empty_sub.search.return_value = iter([])
+    main_mock.subreddit.return_value = empty_sub
+    mock_run_get_reddit.return_value = main_mock
+
+    months = [(2025, 5), (2025, 6)]
+    with patch("sotd.fetch.run.month_span", return_value=months):
+        with patch("sotd.fetch.run.tqdm", return_value=months):
+            exit_code = main(["--month", "2025-05"])
+
+    assert exit_code == 0
+    mock_run_get_reddit.assert_called_once()
+    assert main_mock.subreddit.call_count == 2
 
 
 def test_main_argument_parsing():
