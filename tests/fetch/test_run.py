@@ -552,3 +552,62 @@ def test_main_reddit_connection_error(mock_get_reddit):
         exit_code = main(["--month", "2025-05"])
 
     assert exit_code == 1
+
+
+# --------------------------------------------------------------------------- #
+# Survey #29(d): tz-aware fromtimestamp, no utcfromtimestamp DeprecationWarning
+# --------------------------------------------------------------------------- #
+@patch("sotd.fetch.run.search_threads")
+@patch("sotd.fetch.run.load_month_file")
+@patch("sotd.fetch.run.write_month_file")
+@patch("sotd.fetch.run.fetch_top_level_comments_parallel")
+def test_process_month_thread_created_utc_tz_aware_no_deprecation(
+    mock_fetch_comments,
+    mock_write,
+    _mock_load,
+    mock_search,
+    mock_args,
+    sample_threads,
+):
+    """Thread created_utc is tz-aware UTC and _process_month emits no DeprecationWarning."""
+    import warnings
+
+    mock_search.return_value = sample_threads
+    mock_fetch_comments.return_value = ([], {})
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        result = _process_month(2025, 5, mock_args, reddit=Mock())
+
+    assert result["threads"] == 3
+    threads_data = mock_write.call_args_list[0][0][2]
+    assert threads_data[0]["created_utc"] == "2022-01-01T00:00:00Z"
+
+
+@patch("sotd.fetch.run.search_threads")
+@patch("sotd.fetch.run.load_month_file")
+@patch("sotd.fetch.run.write_month_file")
+@patch("sotd.fetch.run.fetch_top_level_comments_parallel")
+def test_process_month_comment_created_utc_tz_aware_no_deprecation(
+    mock_fetch_comments,
+    mock_write,
+    _mock_load,
+    mock_search,
+    mock_args,
+    sample_threads,
+    sample_comments,
+):
+    """Comment created_utc is tz-aware UTC and _process_month emits no DeprecationWarning."""
+    import warnings
+
+    mock_search.return_value = sample_threads
+    comment_lists = [sample_comments[thread.id] for thread in sample_threads]
+    mock_fetch_comments.return_value = (comment_lists, {"test": "metrics"})
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        result = _process_month(2025, 5, mock_args, reddit=Mock())
+
+    assert result["comments"] == 6
+    comments_data = mock_write.call_args_list[1][0][2]
+    assert comments_data[0]["created_utc"] == "2022-01-01T00:00:00Z"

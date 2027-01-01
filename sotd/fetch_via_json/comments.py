@@ -69,7 +69,7 @@ def parse_comment_from_json(json_data: Dict[str, Any]) -> Optional[Dict[str, Any
     # Parse created_utc timestamp
     created_utc = data.get("created_utc", 0)
     if isinstance(created_utc, (int, float)):
-        created_dt = datetime.utcfromtimestamp(created_utc).replace(tzinfo=timezone.utc)
+        created_dt = datetime.fromtimestamp(created_utc, tz=timezone.utc)
         created_utc_iso = created_dt.isoformat().replace("+00:00", "Z")
     else:
         created_utc_iso = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")

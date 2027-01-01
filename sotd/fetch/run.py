@@ -109,8 +109,7 @@ def _process_month(
             "title": sub.title,
             "url": f"https://www.reddit.com{sub.permalink}",
             "author": str(sub.author) if sub.author else "[deleted]",
-            "created_utc": datetime.utcfromtimestamp(sub.created_utc)
-            .replace(tzinfo=timezone.utc)
+            "created_utc": datetime.fromtimestamp(sub.created_utc, tz=timezone.utc)
             .isoformat()
             .replace("+00:00", "Z"),
             "num_comments": sub.num_comments,
@@ -163,8 +162,7 @@ def _process_month(
                     "thread_title": sub.title,
                     "url": f"https://www.reddit.com{c.permalink}",
                     "author": str(c.author) if c.author else "[deleted]",
-                    "created_utc": datetime.utcfromtimestamp(c.created_utc)
-                    .replace(tzinfo=timezone.utc)
+                    "created_utc": datetime.fromtimestamp(c.created_utc, tz=timezone.utc)
                     .isoformat()
                     .replace("+00:00", "Z"),
                     "body": c.body,
