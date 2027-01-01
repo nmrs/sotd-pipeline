@@ -396,3 +396,100 @@ class TestOverrideIntegration:
 
         finally:
             override_file.unlink()
+
+    def test_parse_comment_override_month_from_epoch_created_utc(self):
+        """Fallback month comes from an epoch created_utc, not just ISO strings.
+
+        Raw comment dicts carry created_utc as epoch seconds; the fallback
+        used to call .split("-") on it and raise AttributeError.
+        """
+        comment = {
+            "id": "m99b8f9",
+            "body": "✓Razor: Ko\n✓Blade: Feather",
+            "created_utc": 1720000000.0,  # 2024-07-03T09:46:40Z
+        }
+
+        override_content = """
+2024-07:
+  m99b8f9:
+    razor: Koraat
+"""
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
+            f.write(override_content)
+            override_file = Path(f.name)
+
+        try:
+            override_manager = OverrideManager(override_file)
+            override_manager.load_overrides()
+
+            # No processing_month: month must come from the epoch fallback.
+            result = parse_comment(comment, override_manager)
+
+            assert result is not None
+            assert result["razor"]["normalized"] == "Koraat"
+            assert result["razor"]["overridden"] == "Normalized"
+            assert result["blade"]["normalized"] == "Feather"
+            # The epoch value itself is left untouched.
+            assert comment["created_utc"] == 1720000000.0
+
+        finally:
+            override_file.unlink()
+
+    def test_parse_comment_override_month_from_int_created_utc(self):
+        """Int epoch seconds work on the fallback path too."""
+        comment = {
+            "id": "m99b8f9",
+            "body": "✓Razor: Ko\n✓Blade: Feather",
+            "created_utc": 1720000000,  # 2024-07-03T09:46:40Z
+        }
+
+        override_content = """
+2024-07:
+  m99b8f9:
+    razor: Koraat
+"""
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
+            f.write(override_content)
+            override_file = Path(f.name)
+
+        try:
+            override_manager = OverrideManager(override_file)
+            override_manager.load_overrides()
+
+            result = parse_comment(comment, override_manager)
+
+            assert result is not None
+            assert result["razor"]["normalized"] == "Koraat"
+
+        finally:
+            override_file.unlink()
+
+    def test_parse_comment_override_month_unusable_created_utc(self):
+        """A created_utc of an unusable type skips the override, no crash."""
+        comment = {
+            "id": "m99b8f9",
+            "body": "✓Razor: Ko\n✓Blade: Feather",
+            "created_utc": None,
+        }
+
+        override_content = """
+2024-07:
+  m99b8f9:
+    razor: Koraat
+"""
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
+            f.write(override_content)
+            override_file = Path(f.name)
+
+        try:
+            override_manager = OverrideManager(override_file)
+            override_manager.load_overrides()
+
+            result = parse_comment(comment, override_manager)
+
+            assert result is not None
+            assert result["razor"]["normalized"] == "Ko"
+            assert "overridden" not in result["razor"]
+
+        finally:
+            override_file.unlink()

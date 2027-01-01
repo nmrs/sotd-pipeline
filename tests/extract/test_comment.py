@@ -741,3 +741,50 @@ def test_field_patterns_cached():
 
     assert _get_field_patterns("razor") is _get_field_patterns("razor")
     assert _get_field_patterns("soap") is _get_field_patterns("soap")
+
+
+def test_parse_comment_does_not_mutate_input():
+    """Preprocessing rewrites the body, but only on parse_comment's copy.
+
+    The caller's dict keeps the raw text: skipped comments are saved
+    verbatim by run_extraction_for_month, and a re-parse must see the
+    same input it saw the first time.
+    """
+    raw_body = "* **Razor:** Blackbird\n* **Blade:** Feather\n\nA great shave — “lovely”  day"
+    comment = {"id": "abc1", "body": raw_body, "created_utc": "2025-01-15T10:00:00Z"}
+    before = dict(comment)
+
+    result = parse_comment(comment)
+
+    assert comment == before
+    assert comment["body"] == raw_body
+    assert result is not None
+    # The parsed output still carries the preprocessed body.
+    assert result["body"] == (
+        '* **Razor:** Blackbird\n* **Blade:** Feather\n\nA great shave - "lovely" day'
+    )
+    assert result["razor"]["normalized"] == "Blackbird"
+
+
+def test_parse_comment_skipped_input_not_mutated():
+    """A comment with no fields returns None and keeps its raw body."""
+    raw_body = "Great shave — “lovely”  day"
+    comment = {"id": "abc2", "body": raw_body, "created_utc": "2025-01-15T10:00:00Z"}
+
+    assert parse_comment(comment) is None
+    assert comment["body"] == raw_body
+
+
+def test_parse_comment_reparse_is_stable():
+    """Parsing the same dict twice yields the same result."""
+    comment = {
+        "id": "abc3",
+        "body": "* **Razor:** Blackbird\n* **Blade:** Feather\n\nA great shave — “lovely”  day",
+        "created_utc": "2025-01-15T10:00:00Z",
+    }
+
+    first = parse_comment(comment)
+    second = parse_comment(comment)
+
+    assert first == second
+    assert comment["body"].endswith("A great shave — “lovely”  day")

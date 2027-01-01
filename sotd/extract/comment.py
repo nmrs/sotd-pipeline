@@ -2,6 +2,7 @@ import json
 import logging
 import re
 from collections import OrderedDict
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -116,11 +117,33 @@ def _aliases_present(alias_lowers: list[tuple[str, str]], normalized_line: str) 
     return {alias for alias, lower in alias_lowers if lower in normalized_line}
 
 
+def _month_from_created_utc(created_utc) -> Optional[str]:
+    """Month (YYYY-MM) for an override lookup from a created_utc value.
+
+    Accepts the ISO strings the fetch paths write, and epoch seconds
+    (int/float) as raw comment dicts carry; anything else yields None
+    (no override lookup) instead of raising.
+    """
+    if isinstance(created_utc, str):
+        parts = created_utc.split("-")[:2]
+        if len(parts) == 2:
+            return f"{parts[0]}-{parts[1]:0>2}"
+        return None
+    if isinstance(created_utc, (int, float)) and not isinstance(created_utc, bool):
+        dt = datetime.fromtimestamp(created_utc, tz=timezone.utc)
+        return f"{dt.year:04d}-{dt.month:02d}"
+    return None
+
+
 def parse_comment(
     comment: dict,
     override_manager: Optional[OverrideManager] = None,
     processing_month: Optional[str] = None,
 ) -> Optional[dict]:
+    # Work on a copy: preprocessing rewrites the body, and the caller's
+    # dict must keep the raw text — skipped comments are saved verbatim
+    # by run_extraction_for_month, and a re-parse must see the same input.
+    comment = dict(comment)
     if "body" in comment:
         comment["body"] = preprocess_body(comment["body"])
     else:
@@ -195,11 +218,7 @@ def parse_comment(
             month_str = processing_month
         else:
             # Fallback: extract month from created_utc timestamp
-            month = comment.get("created_utc", "").split("-")[:2]
-            if len(month) != 2:
-                month_str = None
-            else:
-                month_str = f"{month[0]}-{month[1]:0>2}"
+            month_str = _month_from_created_utc(comment.get("created_utc"))
 
         if month_str:
             comment_id = comment["id"]
