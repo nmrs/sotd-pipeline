@@ -56,6 +56,24 @@ def test_part_of_a_word_does_not_count():
     assert check_link("Ash", URL, get=serve(page("Wash", body="washing"))).status == "not_mentioned"
 
 
+def test_parenthetical_that_is_part_of_the_name_is_found():
+    # "Mûir(e) Wood": the "(e)" is part of the name, and the page's title
+    # keeps it.
+    assert (
+        check_link("Mûir(e) Wood", URL, get=serve(page("Mûir(e) Wood Shaving Soap"))).status
+        == "found"
+    )
+
+
+def test_parenthetical_the_page_drops_is_still_found():
+    # "Raudr Reyk (Red Smoke)": the parenthetical is a gloss, and the
+    # page's title omits it.
+    assert (
+        check_link("Raudr Reyk (Red Smoke)", URL, get=serve(page("Raudr Reyk Shaving Soap"))).status
+        == "found"
+    )
+
+
 @pytest.mark.parametrize("status", [404, 410])
 def test_missing_page_is_gone_and_shows_no_photo(status):
     check = check_link("Yue", URL, get=serve(page("Yue 404", image="/logo.png"), status))

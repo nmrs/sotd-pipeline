@@ -66,13 +66,24 @@ class Matcher:
         """Listings whose title has the whole scent and that belong to the brand, best first."""
         key = _brand_key(normalize(brand))
         words = normalize(re.sub(r"\(.*?\)", "", scent)) or normalize(scent)
+        # A parenthetical can be part of the name ("Mûir(e) Wood"), and the
+        # title may keep it, so the scent as written is a second phrase to
+        # look for. Every word of the stripped phrase is also in the full
+        # one, so the rarest stripped word still finds every listing that
+        # either phrase matches.
+        phrases = {words, normalize(scent)}
         if not key or not words:
             return []
         rarest = min(words.split(), key=lambda word: len(self._by_word.get(word, ())))
         matches = [
-            Match(entry.listing, _is_shave_soap(entry), _is_exact(words, key, entry))
+            Match(
+                entry.listing,
+                _is_shave_soap(entry),
+                any(_is_exact(phrase, key, entry) for phrase in phrases),
+            )
             for entry in self._by_word.get(rarest, ())
-            if f" {words} " in f" {entry.title} " and _is_brand(key, entry)
+            if any(f" {phrase} " in f" {entry.title} " for phrase in phrases)
+            and _is_brand(key, entry)
         ]
         return sorted(matches, key=_rank, reverse=True)
 

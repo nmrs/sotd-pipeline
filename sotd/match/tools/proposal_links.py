@@ -217,7 +217,11 @@ def _unescape(text: str) -> str:
 
 def _names(scent: str, text: str) -> bool:
     words = _words(re.sub(r"\(.*?\)", "", scent)) or _words(scent)
-    return bool(words) and f" {words} " in f" {_words(_unescape(text))} "
+    # A parenthetical can be part of the name ("Mûir(e) Wood"), and the page
+    # may keep it, so the scent as written is a second phrase to look for.
+    phrases = {words, _words(scent)}
+    text = f" {_words(_unescape(text))} "
+    return any(phrase and f" {phrase} " in text for phrase in phrases)
 
 
 def _words(text: str) -> str:

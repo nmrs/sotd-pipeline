@@ -13,6 +13,30 @@ def listing(title, vendor="", *, store="shop.com", product_type="", gone=False, 
     return Listing(store, product, "2026-12-01", "2026-12-02", gone)
 
 
+def test_finds_listing_that_keeps_a_parenthetical_in_its_name():
+    # "Mûir(e) Wood": the "(e)" is part of the name, and the store's title
+    # keeps it, so the stripped phrase "muir wood" never appears in it.
+    [match] = Matcher([listing("Mûir(e) Wood Shaving Soap", "Barrister and Mann")]).find(
+        "Barrister and Mann", "Mûir(e) Wood"
+    )
+    assert (match.is_shave_soap, match.is_exact_scent) == (True, True)
+    # "(Desas)sossego": the listing was found, but the kept prefix word sat
+    # next to the stripped scent and counted as a foreign neighbor.
+    [match] = Matcher([listing("WestMan (Desas)sossego Shaving Soap", "WestMan")]).find(
+        "WestMan", "(Desas)sossego"
+    )
+    assert (match.is_shave_soap, match.is_exact_scent) == (True, True)
+
+
+def test_still_finds_listing_that_drops_the_parenthetical():
+    # "Raudr Reyk (Red Smoke)": the parenthetical is a gloss, and the
+    # store's title omits it.
+    [match] = Matcher([listing("Maker Raudr Reyk Shaving Soap", "Maker")]).find(
+        "Maker", "Raudr Reyk (Red Smoke)"
+    )
+    assert (match.is_shave_soap, match.is_exact_scent) == (True, True)
+
+
 @pytest.mark.parametrize(
     ("brand", "scent", "title", "vendor"),
     [
